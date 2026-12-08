@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isEditor() { return signedIn() && request.auth.token.email == 'editor@ourwishlist.app'; }
+
+    // Anyone can view wishlists; only editors can change them
+    match /items/{id} {
+      allow read: if true;
+      allow write: if isEditor();
+    }
+    // Only people who entered a passcode can see or make claims
+    match /claims/{id} {
+      allow read, write: if signedIn();
+    }
+  }
+}
