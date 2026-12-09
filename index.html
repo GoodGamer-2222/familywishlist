@@ -101,25 +101,25 @@ const T = {
   garden:{bg:'#f6d6de',card:'#fff',ink:'#3d2b30',acc:'#b8405e',font:"'Lora',serif",pat:'radial-gradient(#7fa06855 4px,transparent 5px) 0 0/34px 34px',e:'🌸🍳'},
   tools:{bg:'#b9bec4',card:'#f4f5f6',ink:'#1f2428',acc:'#e85d04',font:"'Bitter',serif",pat:'repeating-linear-gradient(45deg,transparent 0 26px,#00000010 26px 52px)',e:'🔧🪚'},
   vet:{bg:'#bfe8dc',card:'#fff',ink:'#16423c',acc:'#1b8a7e',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff88 5px,transparent 6px) 0 0/40px 40px',e:'🐾🩺'},
-  tactical:{bg:'#3b4030',card:'#ece6d2',ink:'#22251c',acc:'#a8752a',font:"'Space Grotesk',sans-serif",pat:'repeating-linear-gradient(-30deg,transparent 0 18px,#00000018 18px 36px)',e:'🎯💻'},
-  scripture:{bg:'#e9dcbc',card:'#fffaf0',ink:'#3b2f1e',acc:'#7a4a1e',font:"'Lora',serif",pat:'none',e:'📖',verse:'“Every good gift and every perfect gift is from above.” James 1:17 (KJV)'},
+  tactical:{bg:'#3b4030',pink:'#ece6d2',card:'#ece6d2',ink:'#22251c',acc:'#a8752a',font:"'Space Grotesk',sans-serif",pat:'repeating-linear-gradient(-30deg,transparent 0 18px,#00000018 18px 36px)',e:'🎯💻'},
+  scripture:{bg:'#e9dcbc',card:'#fffaf0',ink:'#3b2f1e',acc:'#7a4a1e',font:"'Lora',serif",pat:'none',e:'📖',verse:'“Every good gift and every perfect gift is from above.” James 1:17 (NKJV)'},
   dogs:{bg:'#f2c27b',card:'#fff8ec',ink:'#4a3222',acc:'#8c4f1f',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff55 6px,transparent 7px) 0 0/36px 36px',e:'🐶'},
-  rpg:{bg:'#24183a',card:'#f1e6cf',ink:'#2b1d14',acc:'#b8860b',font:"'Cinzel',serif",pat:'radial-gradient(#e0b04022 1px,transparent 2px) 0 0/18px 18px',e:'🎲🐉'},
+  rpg:{bg:'#24183a',pink:'#f3e9ff',card:'#f1e6cf',ink:'#2b1d14',acc:'#b8860b',font:"'Cinzel',serif",pat:'radial-gradient(#e0b04022 1px,transparent 2px) 0 0/18px 18px',e:'🎲🐉'},
   bear:{bg:'#c99a6e',card:'#fff8ef',ink:'#3e2a1a',acc:'#6b3f1f',font:"'Fredoka',sans-serif",pat:'none',e:'🧸'},
-  star:{bg:'#14213d',card:'#fff',ink:'#14213d',acc:'#fca311',font:"'Space Grotesk',sans-serif",pat:'radial-gradient(#ffffff33 1px,transparent 2px) 0 0/30px 30px',e:'⭐'}
+  star:{bg:'#14213d',pink:'#f5f1e6',card:'#fff',ink:'#14213d',acc:'#fca311',font:"'Space Grotesk',sans-serif",pat:'radial-gradient(#ffffff33 1px,transparent 2px) 0 0/30px 30px',e:'⭐'}
 };
 
 const PEOPLE = [
-  {id:'stephen',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
-  {id:'jacob',name:'Jacob',bday:'12-30',theme:'tech',likes:'Desktop PCs and all things tech'},
-  {id:'elliot',name:'Elliot',bday:'08-15',theme:'cartoon',likes:'Classic cartoons'},
-  {id:'sadie',name:'Sadie',bday:'08-15',theme:'garden',likes:'Flowers and cooking'},
-  {id:'alex',name:'Alex',bday:'11-28',theme:'tools',likes:'Tools'},
-  {id:'taylor',name:'Taylor',bday:'01-22',theme:'vet',likes:'Veterinarian'},
-  {id:'mitchell',name:'Mitchell',bday:'09-25',theme:'tactical',likes:'Tech and guns'},
+  {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
+  {id:'jacob',quote:'More RAM. Always more RAM.',name:'Jacob',bday:'12-30',theme:'tech',likes:'Desktop PCs and all things tech'},
+  {id:'elliot',quote:'Hot dog! 🌭',name:'Elliot',bday:'08-15',theme:'cartoon',likes:'Classic cartoons'},
+  {id:'sadie',quote:'Grow it, cook it, share it.',name:'Sadie',bday:'08-15',theme:'garden',likes:'Flowers and cooking'},
+  {id:'alex',quote:'Measure twice, cut once.',name:'Alex',bday:'11-28',theme:'tools',likes:'Tools'},
+  {id:'taylor',quote:'Healing the ones who can’t say thank you.',name:'Taylor',bday:'01-22',theme:'vet',likes:'Veterinarian'},
+  {id:'mitchell',quote:'Aim small, miss small.',name:'Mitchell',bday:'09-25',theme:'tactical',likes:'Tech and guns'},
   {id:'todd',name:'Todd',bday:'05-02',theme:'scripture',likes:'The Bible'},
-  {id:'deena',name:'Deena',bday:'05-20',theme:'dogs',likes:'Dogs'},
-  {id:'michael',name:'Michael',bday:'04-19',theme:'rpg',likes:'Roleplaying games'},
+  {id:'deena',quote:'Home is wherever the dog is.',name:'Deena',bday:'05-20',theme:'dogs',likes:'Dogs'},
+  {id:'michael',quote:'Roll for initiative. 🎲',name:'Michael',bday:'04-19',theme:'rpg',likes:'Roleplaying games'},
   {id:'teddy',name:'Teddy',bday:'04-14',theme:'bear',likes:'Theme coming soon'},
   {id:'zachary',name:'Zachary',bday:'03-07',theme:'star',likes:'Theme coming soon'}
 ];
@@ -142,7 +142,7 @@ function setVars(t){
   const r = document.body.style;
   if (!t){ ['--bg','--card','--ink','--page-ink','--accent','--font','--pat'].forEach(v=>r.removeProperty(v)); return; }
   r.setProperty('--bg',t.bg); r.setProperty('--card',t.card); r.setProperty('--ink',t.ink);
-  r.setProperty('--page-ink',t.ink); r.setProperty('--accent',t.acc); r.setProperty('--font',t.font); r.setProperty('--pat',t.pat);
+  r.setProperty('--page-ink',t.pink||t.ink); r.setProperty('--accent',t.acc); r.setProperty('--font',t.font); r.setProperty('--pat',t.pat);
 }
 
 function renderAuth(){
@@ -166,7 +166,7 @@ function renderHome(){
     ${fbError?`<p class="empty">⚠️ Can’t connect to Firebase: ${esc(fbError)}<br>Check the firebaseConfig at the top of index.html.</p>`:''}
     <section class="hero"><div class="big">${ny}</div><p>days until the New Year’s gift exchange 🎆</p></section>
     <div class="grid">${PEOPLE.map(p=>{const t=T[p.theme],[m,d]=p.bday.split('-').map(Number),n=daysUntil(m,d),c=items.filter(i=>i.person===p.id).length;
-      return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.ink};--t-acc:${t.acc};--t-font:${t.font}">
+      return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.pink||t.ink};--t-acc:${t.acc};--t-font:${t.font}">
         <div class="e">${t.e}</div><h2>${esc(p.name)}</h2><small>${esc(p.likes)}</small><br>
         <small>${c} item${c===1?'':'s'} · ${n===0?'🎂 Birthday today!':`🎂 ${n} days`}</small></a>`}).join('')}</div>`;
 }
@@ -177,7 +177,7 @@ function renderPerson(p){
   const list = items.filter(i=>i.person===p.id).sort((a,b)=>(a.priority||2)-(b.priority||2));
   $('#app').innerHTML = `
     <section class="phead"><div class="e">${t.e}</div><h1>${esc(p.name)}’s wishlist</h1>
-      <div>${esc(p.likes)}</div>${t.verse?`<p class="verse">${t.verse}</p>`:''}
+      <div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}
       ${role==='editor'?`<p><button id="add">Add item</button></p>`:''}</section>
     ${list.length?`<div class="grid">${list.map(i=>card(i,own)).join('')}</div>`
       :`<p class="empty">No items yet.${role==='editor'?' Use “Add item” to start this list.':''}</p>`}`;
