@@ -81,7 +81,15 @@ import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,doc
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // 1) Paste your Firebase config here (Firebase console → Project settings → Your apps)
-const firebaseConfig = { /* apiKey: "...", authDomain: "...", projectId: "...", appId: "..." */ };
+const firebaseConfig = {
+  apiKey: "AIzaSyBPpKLFzgHjRvxulYD1EDaynWlafTRPjnA",
+  authDomain: "familywishlist-a5065.firebaseapp.com",
+  projectId: "familywishlist-a5065",
+  storageBucket: "familywishlist-a5065.firebasestorage.app",
+  messagingSenderId: "658362208004",
+  appId: "1:658362208004:web:1205964cc47ed93fe68a51",
+  measurementId: "G-D86755X2CW"
+};
 // 2) These two accounts hold your passcodes (create them in Firebase → Authentication)
 const FAMILY_EMAIL = "family@ourwishlist.app";
 const EDITOR_EMAIL = "editor@ourwishlist.app";
