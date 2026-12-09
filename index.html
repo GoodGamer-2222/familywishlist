@@ -6,7 +6,7 @@
 <title>The Family Wishlist</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Space+Grotesk:wght@500;700&family=Cinzel:wght@700&family=Lora:wght@500&family=Bitter:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1c2541;--card:#fff;--ink:#1c2541;--page-ink:#f5f1e6;--accent:#e0a526;--font:'Fredoka',system-ui,sans-serif;--pat:radial-gradient(#ffffff14 1.5px,transparent 2px) 0 0/22px 22px}
+:root{--bg:#f3ece0;--card:#fffdf8;--ink:#2b2118;--page-ink:#2b2118;--accent:#b4532a;--font:'Lora',Georgia,serif;--pat:none}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font);background:var(--bg);background-image:var(--pat);color:var(--page-ink);min-height:100vh;transition:background-color .4s}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;max-width:1100px;margin:auto}
@@ -27,7 +27,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 .phead .e{font-size:3rem}
 .phead h1{margin:4px 0;font-size:clamp(2rem,6vw,3rem)}
 .verse{font-style:italic;opacity:.85;max-width:40ch;margin:8px auto 0}
-.card{background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--card);color:var(--ink);border-radius:var(--r,14px);border:var(--bd,1px solid #0002);box-shadow:var(--sh,0 1px 3px #0002);overflow:hidden;display:flex;flex-direction:column}
 .card img{width:100%;height:190px;object-fit:contain;background:#fff;padding:8px}
 .cb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .cb h3{margin:0;font-size:1.15rem}
@@ -50,11 +50,26 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18px}
+.intro h1{font-family:'Bitter',serif;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.08;max-width:17ch;margin:6px 0 18px}
+.lead{font-size:1.1rem;line-height:1.65;max-width:60ch}
+.kicker{font-family:'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;color:var(--accent);margin:18px 0 6px;font-weight:700}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin:34px 0 18px;border-top:2px solid currentColor;padding-top:20px}
+.how p{margin:4px 0 0;line-height:1.5}.small{opacity:.7;font-size:.9rem}
+.person{transform:rotate(var(--tilt,0deg));transition:transform .15s}.person:hover{transform:rotate(0) translateY(-3px)}
+.person small{display:block;opacity:.85;margin-top:2px}.mono{font-size:3.2rem;font-weight:700;line-height:1}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 22px}
+.filters input,.filters select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #0004;background:#fff;color:#222}
+.filters label{font-size:.85rem;display:flex;flex-direction:column;gap:3px}.filters label.chk{flex-direction:row;align-items:center;gap:6px;padding-bottom:9px}
+.know{background:var(--card);color:var(--ink);border-radius:var(--r,14px);border:var(--bd,1px solid #0002);padding:16px 20px;margin:0 0 22px}
+.know h2{margin:0 0 8px;font-size:1.05rem}.know dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0}.know dt{font-weight:700;color:var(--accent)}.know dd{margin:0}
+.claimlist{list-style:none;padding:0}.claimlist li{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);color:var(--ink);padding:12px 16px;border-radius:12px;margin-bottom:8px;flex-wrap:wrap}
+.grid.one{grid-template-columns:minmax(260px,420px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><a href="#">🎁 The Family Wishlist</a><nav><a href="#hall">🏆 Hall of Fame</a><span id="auth"></span></nav></header>
+<header><a href="#">Family Wishlist</a><nav><a href="#family">Family</a><a href="#surprise">Gift ideas</a><a href="#claims">My claims</a><a href="#hall">Hall of Fame</a><span id="auth"></span></nav></header>
 <main id="app"></main>
 
 <dialog id="unlockDlg"><form method="dialog" id="unlockForm">
@@ -80,6 +95,15 @@ details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bott
 <label>Thank-you note<textarea name="note" rows="2"></textarea></label>
 <label>Photo link (optional)<input name="photo" type="url"></label>
 <button type="submit">Save item</button> <button type="button" class="ghost" onclick="itemDlg.close()">Cancel</button>
+</form></dialog>
+
+<dialog id="profDlg"><form method="dialog" id="profForm">
+<h2>Good to know</h2>
+<label>Sizes<textarea name="sizes" rows="2" placeholder="Shirt L, pants 32x32, shoe 10.5, ring 9"></textarea></label>
+<label>Favorites (colors, snacks, stores)<textarea name="favorites" rows="2"></textarea></label>
+<label>Please don’t buy<textarea name="avoid" rows="2"></textarea></label>
+<label>Allergies<textarea name="allergies" rows="2"></textarea></label>
+<button type="submit">Save</button> <button type="button" class="ghost" onclick="profDlg.close()">Cancel</button>
 </form></dialog>
 
 <dialog id="impDlg"><form method="dialog" id="impForm">
@@ -126,6 +150,16 @@ const T = {
   math:{bg:'#f4f8ff',card:'#fff',ink:'#1d2b53',acc:'#d1495b',font:"'Space Grotesk',sans-serif",pat:'linear-gradient(#3a6ea522 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#3a6ea522 1px,transparent 1px) 0 0/22px 100%',e:'📐➗'}
 };
 
+const X = {
+  cartoon:{bd:'3px solid #111',sh:'5px 5px 0 #111',r:'14px'}, pond:{r:'24px',sh:'0 6px 0 #5aa7b8'},
+  tech:{bd:'1px solid #7b5cff',r:'4px',sh:'0 0 18px #7b5cff44'}, garden:{r:'30px 8px 30px 8px',sh:'0 4px 14px #b8405e22'},
+  tools:{bd:'2px solid #444',r:'3px',sh:'4px 4px 0 #0005'}, vet:{r:'18px',sh:'0 3px 10px #1b8a7e33'},
+  tactical:{bd:'2px dashed #3b4030',r:'2px'}, scripture:{bd:'1px solid #8a6a3a',r:'2px'},
+  dogs:{r:'24px',sh:'0 5px 0 #c98a3a'}, rpg:{bd:'4px double #b8860b',r:'6px'},
+  polar:{r:'28px',sh:'0 4px 14px #2f80c433'}, math:{bd:'1px solid #1d2b53',r:'0',sh:'4px 4px 0 #d1495b'}
+};
+for (const k in X) Object.assign(T[k], X[k]);
+
 const PEOPLE = [
   {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
   {id:'jacob',quote:'More RAM. Always more RAM.',name:'Jacob',bday:'12-30',theme:'tech',likes:'Desktop PCs and all things tech'},
@@ -157,9 +191,9 @@ function daysUntil(m, d){
 }
 function setVars(t){
   const r = document.body.style;
-  if (!t){ ['--bg','--card','--ink','--page-ink','--accent','--font','--pat'].forEach(v=>r.removeProperty(v)); return; }
+  if (!t){ ['--bg','--card','--ink','--page-ink','--accent','--font','--pat','--r','--bd','--sh'].forEach(v=>r.removeProperty(v)); return; }
   r.setProperty('--bg',t.bg); r.setProperty('--card',t.card); r.setProperty('--ink',t.ink);
-  r.setProperty('--page-ink',t.pink||t.ink); r.setProperty('--accent',t.acc); r.setProperty('--font',t.font); r.setProperty('--pat',t.pat);
+  r.setProperty('--page-ink',t.pink||t.ink); r.setProperty('--accent',t.acc); r.setProperty('--font',t.font); r.setProperty('--pat',t.pat); r.setProperty('--r',t.r||'18px'); r.setProperty('--bd',t.bd||'none'); r.setProperty('--sh',t.sh||'none');
 }
 
 function renderAuth(){
@@ -170,9 +204,29 @@ function renderAuth(){
   $('#in')?.addEventListener('click', ()=>{ $('#uErr').textContent=''; unlockDlg.showModal(); });
 }
 
+let profiles = {}, profFor = null, F = {q:'',pri:'0',max:'0',free:false}, S = {who:'any',max:'0',pri:'0',free:true,pick:null,none:false};
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const num = v => parseFloat(String(v||'').replace(/[^0-9.]/g,'')) || 0;
+const fits = (i, max) => !max || (num(i.price) > 0 && num(i.price) <= max);
+const opt = (a, cur) => a.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('');
+const PRI_O = [[0,'Any priority'],[1,'Must-have'],[2,'Would love'],[3,'Nice to have']];
+const MAX_O = [[0,'Any price'],[25,'Under $25'],[50,'Under $50'],[100,'Under $100'],[200,'Under $200']];
+const SP_MAX = [[0,'No limit'],[15,'$15'],[25,'$25'],[50,'$50'],[100,'$100']];
+const SP_PRI = [[0,'Anything on their list'],[1,'Must-haves only'],[2,'Must-haves and would-loves']];
+function nextBday(){
+  return PEOPLE.map(p=>{const [m,d]=p.bday.split('-').map(Number); return {p,m,d,n:daysUntil(m,d)};}).sort((a,b)=>a.n-b.n)[0];
+}
+function bdayLine(){
+  const b = nextBday();
+  return b.n===0 ? `It’s ${b.p.name}’s birthday today` : `Next birthday: ${b.p.name}, ${MON[b.m-1]} ${b.d} (${b.n} day${b.n>1?'s':''} away)`;
+}
+
 function render(){
   renderAuth();
   const h = location.hash.slice(1);
+  if (h === 'family') return renderFamily();
+  if (h === 'claims') return renderClaims();
+  if (h === 'surprise') return renderSurprise();
   if (h === 'hall') return renderHall();
   const p = PEOPLE.find(x => x.id === h);
   p ? renderPerson(p) : renderHome();
@@ -180,44 +234,122 @@ function render(){
 
 function renderHome(){
   setVars(null);
-  const ny = daysUntil(1,1);
-  $('#app').innerHTML = `
-    ${fbError?`<p class="empty">⚠️ Can’t connect to Firebase: ${esc(fbError)}<br>Check the firebaseConfig at the top of index.html.</p>`:''}
-    <section class="hero"><div class="big">${ny}</div><p>days until the New Year 🎆</p></section>
-    <div class="grid">${PEOPLE.map(p=>{const t=T[p.theme],[m,d]=p.bday.split('-').map(Number),n=daysUntil(m,d),c=items.filter(i=>i.person===p.id).length;
-      return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.pink||t.ink};--t-acc:${t.acc};--t-font:${t.font}">
-        <div class="e">${t.e}</div><h2>${esc(p.name)}</h2><small>${esc(p.likes)}</small><br>
-        <small>${c} item${c===1?'':'s'} · ${n===0?'🎂 Birthday today!':`🎂 ${n} days`}</small></a>`}).join('')}</div>`;
+  $('#app').innerHTML = `<section class="intro"><p class="kicker">${bdayLine()}</p>
+    <h1>Everything we’re hoping for, in one place.</h1>
+    <p class="lead">Birthdays sneak up, and nobody wants to buy the wrong thing. Everyone in the family has a list here with the exact model, why they want it, and a backup in case it’s sold out. We’ve also written down sizes, favorites, and the stuff to steer clear of.</p>
+    <div class="how">
+      <div><b>Look around</b><p>Open the Family tab and browse anyone’s list. You don’t need a password just to look.</p></div>
+      <div><b>Claim it</b><p>Enter the family passcode, then hit “I’ll get this” so nobody doubles up. Big gift? Others can tap “I’m in too” and split it.</p></div>
+      <div><b>Keep it a surprise</b><p>On your own list, you can’t see who claimed what. Everyone else can.</p></div>
+    </div>
+    <p class="small">${daysUntil(1,1)} days until New Year’s.</p></section>`;
+}
+
+function renderFamily(){
+  setVars(null);
+  $('#app').innerHTML = `<p class="kicker">${bdayLine()}</p><h1 class="pg">The family</h1><div class="grid">${PEOPLE.map((p,i)=>{
+    const t = T[p.theme], [m,d] = p.bday.split('-').map(Number), c = items.filter(x=>x.person===p.id && !x.received).length;
+    return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.pink||t.ink};--t-acc:${t.acc};--t-font:${t.font};--tilt:${(i%3-1)*0.9}deg">
+      <span class="mono">${esc(p.name[0])}</span><h2>${esc(p.name)}</h2><small>${esc(p.likes)}</small>
+      <small>${c} on the list · birthday ${MON[m-1].slice(0,3)} ${d}</small></a>`;}).join('')}</div>`;
 }
 
 function renderPerson(p){
   const t = T[p.theme]; setVars(t);
-  const own = me === p.name;
-  const got = items.filter(i=>i.person===p.id&&i.received);
-  const list = items.filter(i=>i.person===p.id&&!i.received).sort((a,b)=>(a.priority||2)-(b.priority||2));
+  const own = me === p.name, pr = profiles[p.id] || {};
+  const rows = [['Sizes',pr.sizes],['Favorites',pr.favorites],['Please don’t buy',pr.avoid],['Allergies',pr.allergies]].filter(r=>r[1]);
   $('#app').innerHTML = `
-    <section class="phead"><div class="e">${t.e}</div><h1>${esc(p.name)}’s wishlist</h1>
-      <div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}
-      ${role==='editor'?`<p><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button></p>`:''}</section>
-    ${list.length?`<div class="grid">${list.map(i=>card(i,own)).join('')}</div>`
-      :`<p class="empty">No items yet.${role==='editor'?' Use “Add item” to start this list.':''}</p>`}
-    ${got.length?`<details class="got"><summary>Already got these 🎉 (${got.length})</summary><div class="grid">${got.map(i=>card(i,own)).join('')}</div></details>`:''}`;
+    <section class="phead"><h1>${esc(p.name)}’s wishlist</h1><div>${esc(p.likes)}</div>
+      ${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}
+      ${role==='editor'?`<p><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button> <button id="prof" class="ghost">Edit info</button></p>`:''}</section>
+    ${rows.length?`<section class="know"><h2>Good to know</h2><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`:''}
+    <div class="filters">
+      <label>Search<input id="fq" type="search" placeholder="Search this list" value="${esc(F.q)}"></label>
+      <label>Priority<select id="fp">${opt(PRI_O,F.pri)}</select></label>
+      <label>Price<select id="fm">${opt(MAX_O,F.max)}</select></label>
+      ${role&&!own?`<label class="chk"><input type="checkbox" id="ff" ${F.free?'checked':''}> Unclaimed only</label>`:''}
+    </div><div id="plist"></div>`;
+  drawList(p, own);
   $('#add')?.addEventListener('click', ()=>openItem(null, p.id));
   $('#imp')?.addEventListener('click', ()=>{ impFor = p.id; $('#impErr').textContent=''; impDlg.showModal(); });
-  $('#app').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, p.id)));
+  $('#prof')?.addEventListener('click', ()=>{ profFor = p.id; const f=$('#profForm'), d=profiles[p.id]||{};
+    ['sizes','favorites','avoid','allergies'].forEach(k=>f.elements[k].value = d[k]||''); profDlg.showModal(); });
+  $('#fq').addEventListener('input', e=>{ F.q = e.target.value; drawList(p, own); });
+  $('#fp').addEventListener('change', e=>{ F.pri = e.target.value; drawList(p, own); });
+  $('#fm').addEventListener('change', e=>{ F.max = e.target.value; drawList(p, own); });
+  $('#ff')?.addEventListener('change', e=>{ F.free = e.target.checked; drawList(p, own); });
+}
+
+function drawList(p, own){
+  const k = F.q.toLowerCase(), all = items.filter(i=>i.person===p.id);
+  const list = all.filter(i=>!i.received && (!k || (i.title+' '+(i.desc||'')).toLowerCase().includes(k))
+    && (F.pri==='0' || String(i.priority||2)===F.pri) && fits(i, +F.max) && (!F.free || !claims[i.id]))
+    .sort((a,b)=>(a.priority||2)-(b.priority||2));
+  const got = all.filter(i=>i.received);
+  $('#plist').innerHTML = (list.length ? `<div class="grid">${list.map(i=>card(i,own)).join('')}</div>`
+    : `<p class="empty">${all.length ? 'Nothing matches those filters.' : 'Nothing here yet.'}${role==='editor'&&!all.length?' Use “Add item” or the Amazon import to get this list started.':''}</p>`)
+    + (got.length ? `<details class="got"><summary>Already received (${got.length})</summary><div class="grid">${got.map(i=>card(i,own)).join('')}</div></details>` : '');
+  $('#plist').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, p.id)));
+}
+
+function renderClaims(){
+  setVars(null);
+  if (!role){ $('#app').innerHTML = `<h1 class="pg">My claims</h1><p class="lead">Enter the family passcode (top right) to see what you’ve signed up to buy.</p>`; return; }
+  const mine = items.filter(i=>{ const c = claims[i.id]; return c && (c.by===me || (c.crew||[]).includes(me)) && !i.received; });
+  const total = mine.reduce((t,i)=>t + num(i.price)/(1+(claims[i.id].crew||[]).length), 0);
+  $('#app').innerHTML = `<h1 class="pg">My claims</h1>
+    ${mine.length ? `<p class="lead">${mine.length} gift${mine.length>1?'s':''}, about $${total.toFixed(2)} total. Group gifts are counted as your share.</p>
+    <ul class="claimlist">${mine.map(i=>{ const c = claims[i.id], who = PEOPLE.find(x=>x.id===i.person);
+      return `<li><span><b>${esc(i.title)}</b><br><small>For ${esc(who?.name)}${i.price?' · '+esc(i.price):''}${(c.crew||[]).length?' · group gift':''}</small></span>
+      <span>${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a> `:''}
+      <button class="ghost" data-act="${c.by===me?'unclaim':'leave'}" data-id="${i.id}">${c.by===me?'Unclaim':'Leave group'}</button></span></li>`; }).join('')}</ul>`
+    : `<p class="lead">You haven’t claimed anything yet. Browse the Family tab, or try Gift ideas if you’re stuck.</p>`}`;
+  $('#app').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id)));
+}
+
+function renderSurprise(){
+  setVars(null);
+  $('#app').innerHTML = `<h1 class="pg">Need a gift idea?</h1>
+    <p class="lead">Tell us who it’s for and what you can spend, and we’ll pull something from their list.</p>
+    <div class="filters">
+      <label>Who is it for?<select id="sw"><option value="any">Anyone in the family</option><option value="next" ${S.who==='next'?'selected':''}>Whoever’s birthday is next</option>${PEOPLE.map(p=>`<option value="${p.id}" ${S.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>Most I can spend<select id="sm">${opt(SP_MAX,S.max)}</select></label>
+      <label>Pick from<select id="sp">${opt(SP_PRI,S.pri)}</select></label>
+      ${role?`<label class="chk"><input type="checkbox" id="sf" ${S.free?'checked':''}> Skip anything already claimed</label>`:''}
+      <button id="go">Find me a gift</button></div><div id="pick"></div>`;
+  $('#go').addEventListener('click', ()=>{
+    S.who = $('#sw').value; S.max = $('#sm').value; S.pri = $('#sp').value; S.free = $('#sf') ? $('#sf').checked : false;
+    const target = S.who==='next' ? nextBday().p.id : S.who;
+    let pool = items.filter(i=>!i.received && (target==='any' ? PEOPLE.find(x=>x.id===i.person)?.name !== me : i.person===target)
+      && fits(i, +S.max) && (S.pri==='0' || (i.priority||2) <= +S.pri) && (!S.free || !claims[i.id]));
+    if (pool.length > 1) pool = pool.filter(i=>i.id !== S.pick);
+    S.none = !pool.length; S.pick = pool.length ? pool[Math.floor(Math.random()*pool.length)].id : null;
+    showPick();
+  });
+  showPick();
+}
+function showPick(){
+  const el = $('#pick'); if (!el) return;
+  const i = items.find(x=>x.id===S.pick);
+  if (S.none){ el.innerHTML = '<p class="empty">Nothing on those lists fits. Try a higher budget or a different person.</p>'; return; }
+  if (!i){ el.innerHTML = ''; return; }
+  const p = PEOPLE.find(x=>x.id===i.person);
+  el.innerHTML = `<p class="kicker">From ${esc(p?.name)}’s list</p><div class="grid one">${card(i, me===p?.name)}</div><p><button class="ghost" id="go2">Show me another</button></p>`;
+  $('#go2').addEventListener('click', ()=>$('#go').click());
+  el.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, i.person)));
 }
 
 function card(i, own){
   const c = claims[i.id];
   let claimBtn = '';
   if (role && !own && !i.received){
-    if (!c) claimBtn = `<button data-act="claim" data-id="${i.id}">🎁 I’ll get this</button>`;
+    if (!c) claimBtn = `<button data-act="claim" data-id="${i.id}">I’ll get this</button>`;
     else {
       const crew = c.crew || [], n = crew.length;
-      const who = `<span>✅ ${esc(c.by)}${n?` + ${n} other${n>1?'s':''}`:''}</span>`;
+      const who = `<span>Claimed by ${esc(c.by)}${n?` + ${n} other${n>1?'s':''}`:''}</span>`;
       claimBtn = who + (c.by === me ? `<button class="ghost" data-act="unclaim" data-id="${i.id}">Unclaim</button>`
         : crew.includes(me) ? `<button class="ghost" data-act="leave" data-id="${i.id}">Leave group</button>`
-        : `<button data-act="join" data-id="${i.id}">🙋 I’m in too</button>`);
+        : `<button data-act="join" data-id="${i.id}">I’m in too</button>`);
     }
   }
   const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
@@ -264,14 +396,14 @@ $('#itemForm').addEventListener('submit', async e=>{
 function renderHall(){
   setVars(null);
   const got = items.filter(i=>i.received);
-  $('#app').innerHTML = `<section class="hero"><div class="big">🏆</div><p>The Hall of Fame: gifts that found their people</p></section>
+  $('#app').innerHTML = `<h1 class="pg">Hall of Fame</h1><p class="lead">Gifts that found their people.</p>
     ${got.length ? `<div class="grid">${got.map(hallCard).join('')}</div>` : '<p class="empty">Nothing here yet. To add a gift, edit it and check “Received it.”</p>'}`;
 }
 function hallCard(i){
   const p = PEOPLE.find(x=>x.id===i.person), t = T[p?.theme] || T.math, img = i.photo || i.image;
   return `<article class="card">${img?`<img src="${esc(img)}" alt="${esc(i.title)}" loading="lazy">`:''}
-    <div class="cb"><div class="meta"><span class="tag" style="background:${t.acc}">${t.e} ${esc(p?.name)}</span></div>
-    <h3>${esc(i.title)}</h3>${i.note?`<p>💌 ${esc(i.note)}</p>`:''}</div></article>`;
+    <div class="cb"><div class="meta"><span class="tag" style="background:${t.acc}">${esc(p?.name)}</span></div>
+    <h3>${esc(i.title)}</h3>${i.note?`<p>“${esc(i.note)}”</p>`:''}</div></article>`;
 }
 
 // Amazon import: the bookmarklet runs on Amazon's page and copies the items as text
@@ -297,6 +429,11 @@ $('#impForm').addEventListener('submit', async e=>{
   }catch(err){ $('#impErr').textContent = 'That didn’t import. Make sure you pasted exactly what the bookmark copied. (' + err.message + ')'; }
 });
 
+$('#profForm').addEventListener('submit', async ()=>{
+  const f = $('#profForm'), d = {};
+  ['sizes','favorites','avoid','allergies'].forEach(k=>d[k] = f.elements[k].value.trim());
+  try{ await setDoc(doc(db,'profiles',profFor), d); } catch(e){ alert('That didn’t save: ' + e.message); }
+});
 $('#who').innerHTML = PEOPLE.map(p=>`<option ${p.name===me?'selected':''}>${esc(p.name)}</option>`).join('');
 $('#unlockForm').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -317,8 +454,9 @@ try {
     render();
   });
   onSnapshot(collection(db,'items'), s=>{ items = s.docs.map(d=>({id:d.id, ...d.data()})); render(); }, fail);
+  onSnapshot(collection(db,'profiles'), s=>{ profiles = {}; s.forEach(d=>profiles[d.id]=d.data()); render(); }, fail);
 } catch (e) { fbError = fbError || e.message; }
-addEventListener('hashchange', ()=>{ render(); scrollTo(0,0); });
+addEventListener('hashchange', ()=>{ F = {q:'',pri:'0',max:'0',free:false}; render(); scrollTo(0,0); });
 render();
 </script>
 </body>
