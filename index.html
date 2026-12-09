@@ -116,7 +116,9 @@ const PEOPLE = [
   {id:'zachary',name:'Zachary',bday:'03-07',theme:'star',likes:'Theme coming soon'}
 ];
 
-const app = initializeApp(firebaseConfig), db = getFirestore(app), auth = getAuth(app);
+let db = null, auth = null, fbError = '';
+try { const app = initializeApp(firebaseConfig); db = getFirestore(app); auth = getAuth(app); }
+catch (e) { fbError = e.message; }
 let items = [], claims = {}, role = null, me = localStorage.getItem('me') || '', stopClaims = null, editing = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -153,6 +155,7 @@ function renderHome(){
   setVars(null);
   const ny = daysUntil(1,1);
   $('#app').innerHTML = `
+    ${fbError?`<p class="empty">⚠️ Can’t connect to Firebase: ${esc(fbError)}<br>Check the firebaseConfig at the top of index.html.</p>`:''}
     <section class="hero"><div class="big">${ny}</div><p>days until the New Year’s gift exchange 🎆</p></section>
     <div class="grid">${PEOPLE.map(p=>{const t=T[p.theme],[m,d]=p.bday.split('-').map(Number),n=daysUntil(m,d),c=items.filter(i=>i.person===p.id).length;
       return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.ink};--t-acc:${t.acc};--t-font:${t.font}">
@@ -229,13 +232,16 @@ $('#unlockForm').addEventListener('submit', async e=>{
   $('#pass').value = ''; unlockDlg.close();
 });
 
-onAuthStateChanged(auth, u=>{
-  role = !u ? null : u.email===EDITOR_EMAIL ? 'editor' : 'family';
-  stopClaims?.(); stopClaims = null; claims = {};
-  if (u) stopClaims = onSnapshot(collection(db,'claims'), s=>{ claims = {}; s.forEach(d=>claims[d.id]=d.data()); render(); });
-  render();
-});
-onSnapshot(collection(db,'items'), s=>{ items = s.docs.map(d=>({id:d.id, ...d.data()})); render(); });
+const fail = e => { fbError = e.message; render(); };
+try {
+  onAuthStateChanged(auth, u=>{
+    role = !u ? null : u.email===EDITOR_EMAIL ? 'editor' : 'family';
+    stopClaims?.(); stopClaims = null; claims = {};
+    if (u) stopClaims = onSnapshot(collection(db,'claims'), s=>{ claims = {}; s.forEach(d=>claims[d.id]=d.data()); render(); }, fail);
+    render();
+  });
+  onSnapshot(collection(db,'items'), s=>{ items = s.docs.map(d=>({id:d.id, ...d.data()})); render(); }, fail);
+} catch (e) { fbError = fbError || e.message; }
 addEventListener('hashchange', ()=>{ render(); scrollTo(0,0); });
 render();
 </script>
