@@ -46,11 +46,15 @@ dialog label{display:block;font-size:.9rem;font-weight:600}
 dialog input,dialog textarea,dialog select{width:100%;font:inherit;padding:8px;margin:4px 0 12px;border:1px solid #bbb;border-radius:10px}
 dialog button.ghost{color:#1c2541}
 .err{color:#b00020}
+nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+details.got{margin-top:32px}
+details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
+#bm{cursor:grab}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><a href="#">🎁 The Family Wishlist</a><span id="auth"></span></header>
+<header><a href="#">🎁 The Family Wishlist</a><nav><a href="#hall">🏆 Hall of Fame</a><span id="auth"></span></nav></header>
 <main id="app"></main>
 
 <dialog id="unlockDlg"><form method="dialog" id="unlockForm">
@@ -72,12 +76,25 @@ dialog button.ghost{color:#1c2541}
 <label>Why I want it<textarea name="why" rows="2"></textarea></label>
 <label>What it’ll do for me<textarea name="does" rows="2"></textarea></label>
 <label>Possible substitutes<textarea name="subs" rows="2"></textarea></label>
+<label><input type="checkbox" name="received" style="width:auto"> Received it 🎉 (moves to the Hall of Fame)</label>
+<label>Thank-you note<textarea name="note" rows="2"></textarea></label>
+<label>Photo link (optional)<input name="photo" type="url"></label>
 <button type="submit">Save item</button> <button type="button" class="ghost" onclick="itemDlg.close()">Cancel</button>
+</form></dialog>
+
+<dialog id="impDlg"><form method="dialog" id="impForm">
+<h2>Import from Amazon</h2>
+<p>1. Drag this button to your bookmarks bar (one time only): <a id="bm" class="btn">📥 Grab wishlist</a></p>
+<p>2. Open the Amazon wishlist, scroll to the very bottom so every item loads, then click that bookmark.</p>
+<p>3. Paste what it copied here:</p>
+<textarea id="impText" rows="5" required></textarea>
+<p class="err" id="impErr"></p>
+<button type="submit">Import items</button> <button type="button" class="ghost" onclick="impDlg.close()">Cancel</button>
 </form></dialog>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,doc,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // 1) Paste your Firebase config here (Firebase console → Project settings → Your apps)
@@ -105,8 +122,8 @@ const T = {
   scripture:{bg:'#e9dcbc',card:'#fffaf0',ink:'#3b2f1e',acc:'#7a4a1e',font:"'Lora',serif",pat:'none',e:'📖',verse:'“Every good gift and every perfect gift is from above.” James 1:17 (NKJV)'},
   dogs:{bg:'#f2c27b',card:'#fff8ec',ink:'#4a3222',acc:'#8c4f1f',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff55 6px,transparent 7px) 0 0/36px 36px',e:'🐶'},
   rpg:{bg:'#24183a',pink:'#f3e9ff',card:'#f1e6cf',ink:'#2b1d14',acc:'#b8860b',font:"'Cinzel',serif",pat:'radial-gradient(#e0b04022 1px,transparent 2px) 0 0/18px 18px',e:'🎲🐉'},
-  bear:{bg:'#c99a6e',card:'#fff8ef',ink:'#3e2a1a',acc:'#6b3f1f',font:"'Fredoka',sans-serif",pat:'none',e:'🧸'},
-  star:{bg:'#14213d',pink:'#f5f1e6',card:'#fff',ink:'#14213d',acc:'#fca311',font:"'Space Grotesk',sans-serif",pat:'radial-gradient(#ffffff33 1px,transparent 2px) 0 0/30px 30px',e:'⭐'}
+  polar:{bg:'#dcefff',card:'#fff',ink:'#16324a',acc:'#2f80c4',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff 3px,transparent 4px) 0 0/36px 36px,radial-gradient(#ffffffaa 2px,transparent 3px) 18px 18px/36px 36px',e:'🐻‍❄️'},
+  math:{bg:'#f4f8ff',card:'#fff',ink:'#1d2b53',acc:'#d1495b',font:"'Space Grotesk',sans-serif",pat:'linear-gradient(#3a6ea522 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#3a6ea522 1px,transparent 1px) 0 0/22px 100%',e:'📐➗'}
 };
 
 const PEOPLE = [
@@ -120,8 +137,8 @@ const PEOPLE = [
   {id:'todd',name:'Todd',bday:'05-02',theme:'scripture',likes:'The Bible'},
   {id:'deena',quote:'Home is wherever the dog is.',name:'Deena',bday:'05-20',theme:'dogs',likes:'Dogs'},
   {id:'michael',quote:'Roll for initiative. 🎲',name:'Michael',bday:'04-19',theme:'rpg',likes:'Roleplaying games'},
-  {id:'teddy',name:'Teddy',bday:'04-14',theme:'bear',likes:'Theme coming soon'},
-  {id:'zachary',name:'Zachary',bday:'03-07',theme:'star',likes:'Theme coming soon'}
+  {id:'teddy',quote:'Stay cool. ❄️',name:'Teddy',bday:'04-14',theme:'polar',likes:'Polar bears'},
+  {id:'zachary',quote:'Keep calm and carry the one.',name:'Zachary',bday:'03-07',theme:'math',likes:'Math'}
 ];
 
 let db = null, auth = null, fbError = '';
@@ -155,7 +172,9 @@ function renderAuth(){
 
 function render(){
   renderAuth();
-  const p = PEOPLE.find(x => x.id === location.hash.slice(1));
+  const h = location.hash.slice(1);
+  if (h === 'hall') return renderHall();
+  const p = PEOPLE.find(x => x.id === h);
   p ? renderPerson(p) : renderHome();
 }
 
@@ -164,7 +183,7 @@ function renderHome(){
   const ny = daysUntil(1,1);
   $('#app').innerHTML = `
     ${fbError?`<p class="empty">⚠️ Can’t connect to Firebase: ${esc(fbError)}<br>Check the firebaseConfig at the top of index.html.</p>`:''}
-    <section class="hero"><div class="big">${ny}</div><p>days until the New Year’s gift exchange 🎆</p></section>
+    <section class="hero"><div class="big">${ny}</div><p>days until the New Year 🎆</p></section>
     <div class="grid">${PEOPLE.map(p=>{const t=T[p.theme],[m,d]=p.bday.split('-').map(Number),n=daysUntil(m,d),c=items.filter(i=>i.person===p.id).length;
       return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.pink||t.ink};--t-acc:${t.acc};--t-font:${t.font}">
         <div class="e">${t.e}</div><h2>${esc(p.name)}</h2><small>${esc(p.likes)}</small><br>
@@ -174,24 +193,32 @@ function renderHome(){
 function renderPerson(p){
   const t = T[p.theme]; setVars(t);
   const own = me === p.name;
-  const list = items.filter(i=>i.person===p.id).sort((a,b)=>(a.priority||2)-(b.priority||2));
+  const got = items.filter(i=>i.person===p.id&&i.received);
+  const list = items.filter(i=>i.person===p.id&&!i.received).sort((a,b)=>(a.priority||2)-(b.priority||2));
   $('#app').innerHTML = `
     <section class="phead"><div class="e">${t.e}</div><h1>${esc(p.name)}’s wishlist</h1>
       <div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}
-      ${role==='editor'?`<p><button id="add">Add item</button></p>`:''}</section>
+      ${role==='editor'?`<p><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button></p>`:''}</section>
     ${list.length?`<div class="grid">${list.map(i=>card(i,own)).join('')}</div>`
-      :`<p class="empty">No items yet.${role==='editor'?' Use “Add item” to start this list.':''}</p>`}`;
+      :`<p class="empty">No items yet.${role==='editor'?' Use “Add item” to start this list.':''}</p>`}
+    ${got.length?`<details class="got"><summary>Already got these 🎉 (${got.length})</summary><div class="grid">${got.map(i=>card(i,own)).join('')}</div></details>`:''}`;
   $('#add')?.addEventListener('click', ()=>openItem(null, p.id));
+  $('#imp')?.addEventListener('click', ()=>{ impFor = p.id; $('#impErr').textContent=''; impDlg.showModal(); });
   $('#app').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, p.id)));
 }
 
 function card(i, own){
   const c = claims[i.id];
   let claimBtn = '';
-  if (role && !own){
+  if (role && !own && !i.received){
     if (!c) claimBtn = `<button data-act="claim" data-id="${i.id}">🎁 I’ll get this</button>`;
-    else if (c.by === me) claimBtn = `<button class="ghost" data-act="unclaim" data-id="${i.id}">You’re getting this · Unclaim</button>`;
-    else claimBtn = `<span>✅ Claimed by ${esc(c.by)}</span>`;
+    else {
+      const crew = c.crew || [], n = crew.length;
+      const who = `<span>✅ ${esc(c.by)}${n?` + ${n} other${n>1?'s':''}`:''}</span>`;
+      claimBtn = who + (c.by === me ? `<button class="ghost" data-act="unclaim" data-id="${i.id}">Unclaim</button>`
+        : crew.includes(me) ? `<button class="ghost" data-act="leave" data-id="${i.id}">Leave group</button>`
+        : `<button data-act="join" data-id="${i.id}">🙋 I’m in too</button>`);
+    }
   }
   const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
   return `<article class="card ${c && !own && c.by!==me ? 'taken':''}">
@@ -207,7 +234,10 @@ function card(i, own){
 async function act(a, id, pid){
   try{
     if (a==='claim') await setDoc(doc(db,'claims',id), {by: me});
-    if (a==='unclaim') await deleteDoc(doc(db,'claims',id));
+    if (a==='unclaim'){ const c = claims[id], crew = c?.crew || [];
+      crew.length ? await setDoc(doc(db,'claims',id), {by: crew[0], crew: crew.slice(1)}) : await deleteDoc(doc(db,'claims',id)); }
+    if (a==='join') await updateDoc(doc(db,'claims',id), {crew: arrayUnion(me)});
+    if (a==='leave') await updateDoc(doc(db,'claims',id), {crew: arrayRemove(me)});
     if (a==='edit') openItem(items.find(i=>i.id===id), pid);
     if (a==='del' && confirm('Delete this item?')) await deleteDoc(doc(db,'items',id));
   }catch(e){ alert('That didn’t save: ' + e.message); }
@@ -217,16 +247,54 @@ function openItem(item, pid){
   editing = {id: item?.id, pid};
   const f = $('#itemForm'); f.reset();
   $('#itemTitle').textContent = item ? 'Edit item' : 'Add item';
-  if (item) for (const k of ['title','link','image','price','priority','desc','why','does','subs']) f.elements[k].value = item[k] ?? '';
+  if (item) for (const k of ['title','link','image','price','priority','desc','why','does','subs','note','photo']) f.elements[k].value = item[k] ?? '';
+  f.elements.received.checked = !!item?.received;
   itemDlg.showModal();
 }
 
 $('#itemForm').addEventListener('submit', async e=>{
   const f = e.target, data = {person: editing.pid};
-  for (const k of ['title','link','image','price','desc','why','does','subs']) data[k] = f.elements[k].value.trim();
+  for (const k of ['title','link','image','price','desc','why','does','subs','note','photo']) data[k] = f.elements[k].value.trim();
   data.priority = Number(f.elements.priority.value);
+  data.received = f.elements.received.checked;
   try{ editing.id ? await updateDoc(doc(db,'items',editing.id), data) : await addDoc(collection(db,'items'), data); }
   catch(err){ alert('That didn’t save: ' + err.message); }
+});
+
+function renderHall(){
+  setVars(null);
+  const got = items.filter(i=>i.received);
+  $('#app').innerHTML = `<section class="hero"><div class="big">🏆</div><p>The Hall of Fame: gifts that found their people</p></section>
+    ${got.length ? `<div class="grid">${got.map(hallCard).join('')}</div>` : '<p class="empty">Nothing here yet. To add a gift, edit it and check “Received it.”</p>'}`;
+}
+function hallCard(i){
+  const p = PEOPLE.find(x=>x.id===i.person), t = T[p?.theme] || T.math, img = i.photo || i.image;
+  return `<article class="card">${img?`<img src="${esc(img)}" alt="${esc(i.title)}" loading="lazy">`:''}
+    <div class="cb"><div class="meta"><span class="tag" style="background:${t.acc}">${t.e} ${esc(p?.name)}</span></div>
+    <h3>${esc(i.title)}</h3>${i.note?`<p>💌 ${esc(i.note)}</p>`:''}</div></article>`;
+}
+
+// Amazon import: the bookmarklet runs on Amazon's page and copies the items as text
+let impFor = null;
+const safeUrl = u => /^https?:\/\//.test(u||'') ? u : '';
+const BM_CODE = `(()=>{const r=[...document.querySelectorAll('li[data-itemid]')].map(li=>{const a=li.querySelector('a[id^="itemName_"]');if(!a)return null;const img=li.querySelector('img');const p=parseFloat(li.dataset.price);return{title:(a.title||a.textContent).trim(),link:a.href.split('?')[0],image:img?img.src:'',price:p>0?'$'+p.toFixed(2):''}}).filter(Boolean);if(!r.length){alert('No items found. Open an Amazon wishlist first.');return}const s=JSON.stringify(r);navigator.clipboard.writeText(s).then(()=>alert('Copied '+r.length+' items! Now paste them into the family wishlist.'),()=>prompt('Copy all of this:',s))})()`;
+$('#bm').href = 'javascript:' + encodeURIComponent(BM_CODE);
+$('#bm').addEventListener('click', e=>{ e.preventDefault(); $('#impErr').textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; });
+$('#impForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    const list = JSON.parse($('#impText').value);
+    let added = 0;
+    for (const it of list){
+      const link = safeUrl(it.link);
+      if (link && items.some(i=>i.person===impFor && i.link===link)) continue;
+      await addDoc(collection(db,'items'), {person: impFor, title: String(it.title||'Untitled').slice(0,300), link, image: safeUrl(it.image),
+        price: String(it.price||''), priority: 2, desc:'', why:'', does:'', subs:''});
+      added++;
+    }
+    $('#impText').value = ''; impDlg.close();
+    alert(`Imported ${added} item${added===1?'':'s'}. Click Edit on each to add the why and substitutes.`);
+  }catch(err){ $('#impErr').textContent = 'That didn’t import. Make sure you pasted exactly what the bookmark copied. (' + err.message + ')'; }
 });
 
 $('#who').innerHTML = PEOPLE.map(p=>`<option ${p.name===me?'selected':''}>${esc(p.name)}</option>`).join('');
