@@ -50,6 +50,21 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+/* Todd: open book */
+.page-book{text-align:center;max-width:640px;margin:8px auto 34px;padding:26px 28px 24px;background:#fffaf0;border:1px solid #8a6a3a;outline:1px solid #8a6a3a88;outline-offset:-8px;color:#3b2f1e;box-shadow:0 8px 20px #3b2f1e22}
+.page-book h1{margin:4px 0;font-size:clamp(1.7rem,5vw,2.5rem)}.page-book .verse{max-width:36ch;margin:8px auto 0}.page-book .small{margin:6px 0 0;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+.book{width:150px}.rule{width:180px;margin:8px auto 4px;display:block}
+body[data-theme=scripture] #plist .grid{counter-reset:v}
+body[data-theme=scripture] .card{counter-increment:v;outline:1px solid #8a6a3a66;outline-offset:-6px}
+body[data-theme=scripture] .cb h3::before{content:counter(v);font-size:.65em;vertical-align:super;color:var(--accent);margin-right:6px}
+body[data-theme=scripture] .tag{background:transparent;color:var(--accent);padding:0;font-variant:small-caps;letter-spacing:.06em;font-style:italic;border-radius:0}
+/* Deena: dog tag */
+.collar{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff7e6;color:#4a3222;border:3px dashed #8c4f1f;border-radius:28px;padding:22px 34px;margin:8px auto 34px;max-width:720px}
+.collar h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.5rem)}.collar p{margin:4px 0}.collar .verse{text-align:left}
+.dogtag{width:130px;flex:none;filter:drop-shadow(0 5px 4px #4a322244)}
+body[data-theme=dogs] .card{position:relative}
+body[data-theme=dogs] .card::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 36px 36px 0;border-color:transparent var(--bg) #d9a35a transparent}
+body[data-theme=dogs] .tag{background:#8c4f1f;border-radius:999px 999px 999px 3px}
 /* Teddy: arctic */
 .floe{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;background:linear-gradient(#f6fbff,#cfe8fa);border:3px solid #fff;outline:2px solid #9ccbee;border-radius:44px 44px 64px 64px/40px 40px 30px 30px;padding:24px 34px;margin:8px auto 34px;max-width:720px;color:#16324a;box-shadow:0 10px 0 #9ccbee66}
 .floe h1{margin:0 0 8px;font-size:clamp(1.7rem,5vw,2.6rem)}.floe p{margin:4px 0}.floe .verse{text-align:left}
@@ -218,7 +233,7 @@ const X = {
 for (const k in X) Object.assign(T[k], X[k]);
 for (const k in T) T[k].name = k;
 let curTheme = null;
-const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}, math:{1:'Axiom',2:'Theorem',3:'Corollary'}, rpg:{1:'Legendary',2:'Rare',3:'Common'}};
+const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}, math:{1:'Axiom',2:'Theorem',3:'Corollary'}, rpg:{1:'Legendary',2:'Rare',3:'Common'}, dogs:{1:'Top dog',2:'Wag-worthy',3:'Small treat'}};
 
 const PEOPLE = [
   {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
@@ -316,6 +331,23 @@ function renderFamily(){
 }
 
 const ART = {
+  scripture: (p, n) => `<section class="page-book"><svg class="book" viewBox="0 0 160 110" role="img" aria-label="Open book with a ribbon bookmark">
+<path d="M6 20v76c22-8 52-8 74 4 22-12 52-12 74-4V20" fill="#7a4a1e" stroke="#5a3514" stroke-width="3" stroke-linejoin="round"/>
+<path d="M80 20C60 8 30 8 12 16v74c20-8 48-8 68 4z" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.5"/><path d="M80 20C100 8 130 8 148 16v74c-20-8-48-8-68 4z" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.5"/>
+<path d="M80 20v74M24 32q22-6 42 2M24 44q22-6 42 2M24 56q22-6 42 2M24 68q22-6 42 2M94 34q20-8 42-2M94 46q20-8 42-2M94 58q20-8 42-2M94 70q20-8 42-2" stroke="#c9b48a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M104 18v44l6-6 6 6V20" fill="#9b2c2c" stroke="#6e1d1d" stroke-width="1.5"/></svg>
+<h1>${esc(p.name)}’s wishlist</h1>
+<svg class="rule" viewBox="0 0 200 12" aria-hidden="true"><path d="M0 6H84M116 6H200" stroke="#8a6a3a" stroke-width="1.5"/><path d="M100 0l6 6-6 6-6-6z" fill="#8a6a3a"/></svg>
+<p class="verse">${esc(p.quote || T[p.theme].verse)}</p><p class="small">${n} wish${n===1?'':'es'} recorded</p></section>`,
+  dogs: (p, n) => `<section class="collar"><svg class="dogtag" viewBox="0 0 150 170" role="img" aria-label="Dog collar with a name tag">
+<rect x="0" y="6" width="150" height="22" rx="4" fill="#c0392b"/><path d="M6 17H144" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="75" cy="38" r="9" fill="none" stroke="#8a8a8a" stroke-width="3.5"/>
+<circle cx="75" cy="106" r="54" fill="#f4c542" stroke="#b8860b" stroke-width="4"/><circle cx="75" cy="62" r="5" fill="#f2c27b" stroke="#b8860b" stroke-width="2"/>
+<g stroke="#8c4f1f" stroke-width="3"><rect x="45" y="94" width="60" height="14" rx="7"/><circle cx="46" cy="92" r="8"/><circle cx="46" cy="110" r="8"/><circle cx="104" cy="92" r="8"/><circle cx="104" cy="110" r="8"/></g>
+<g fill="#fff"><rect x="45" y="94" width="60" height="14" rx="7"/><circle cx="46" cy="92" r="8"/><circle cx="46" cy="110" r="8"/><circle cx="104" cy="92" r="8"/><circle cx="104" cy="110" r="8"/></g>
+<g font-family="Fredoka,sans-serif" font-weight="700" fill="#8c4f1f" text-anchor="middle"><text x="75" y="82" font-size="11" letter-spacing="1.5">DOG PERSON</text><text x="75" y="140" font-size="17">${esc(p.name.toUpperCase())}</text></g></svg>
+<div><p class="kicker">Good dog department</p><h1>${esc(p.name)}’s wishlist</h1><p><b>Treats requested:</b> ${n}</p>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
   polar: (p, n) => `<section class="floe"><svg class="bear" viewBox="0 0 140 140" role="img" aria-label="Polar bear on an ice floe">
 <ellipse cx="70" cy="126" rx="60" ry="11" fill="#bfe0f7"/><g stroke="#16324a" stroke-width="3">
 <circle cx="36" cy="40" r="15" fill="#fff"/><circle cx="104" cy="40" r="15" fill="#fff"/><circle cx="36" cy="41" r="6" fill="#cfe6f7" stroke="none"/><circle cx="104" cy="41" r="6" fill="#cfe6f7" stroke="none"/>
