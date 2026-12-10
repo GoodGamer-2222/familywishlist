@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f3ece0;--card:#fffdf8;--ink:#2b2118;--page-ink:#2b2118;--accent:#b4532a;--font:'Lora',Georgia,serif;--pat:none}
 *{box-sizing:border-box}
-body{margin:0;font-family:var(--font);background:var(--bg);background-image:var(--pat);color:var(--page-ink);min-height:100vh;transition:background-color .4s}
+body{margin:0;font-family:var(--font);background:var(--pat),var(--bg);color:var(--page-ink);min-height:100vh;transition:background-color .4s}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;max-width:1100px;margin:auto}
 header a{color:inherit;text-decoration:none;font-weight:600;font-size:1.2rem}
 main{max-width:1100px;margin:auto;padding:0 16px 48px}
@@ -50,6 +50,31 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+.eb{text-align:center;margin:0 0 22px}
+/* Jacob: terminal + PC rig */
+.term-wrap{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0 30px}
+.term{flex:1 1 360px;max-width:560px;background:#0d1117;border:1px solid #7b5cff;border-radius:6px;box-shadow:0 0 24px #7b5cff44;color:#c9d1d9;overflow:hidden}
+.term .bar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#161b22;font-size:.8rem;color:#8b949e}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f56}.term .bar i:nth-child(2){background:#ffbd2e}.term .bar i:nth-child(3){background:#27c93f}.term .bar span{margin-left:8px}
+.term pre{margin:0;padding:16px 18px;font:500 1rem/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.term pre b{color:#3fb950}
+.cur{display:inline-block;width:.6em;height:1.1em;background:#3fb950;vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+.rig{width:150px;filter:drop-shadow(0 0 14px #7b5cff88)}
+body[data-theme=tech] .card::before{content:'';display:block;height:24px;background:radial-gradient(circle at 14px 12px,#ff5f56 4px,transparent 5px),radial-gradient(circle at 30px 12px,#ffbd2e 4px,transparent 5px),radial-gradient(circle at 46px 12px,#27c93f 4px,transparent 5px),#0d1117}
+body[data-theme=tech] .cb{font-family:ui-monospace,Consolas,monospace;font-size:.92rem}
+body[data-theme=tech] .tag{background:transparent;border:1px solid var(--accent);color:#b9a8ff;border-radius:2px;letter-spacing:.04em}
+body[data-theme=tech] .price{color:#3fb950}
+body[data-theme=tech] .cb p b::before{content:'// ';opacity:.6}
+/* Taylor: patient chart */
+.chart{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;color:#16423c;border:2px solid #1b8a7e;border-top-width:14px;border-radius:12px;padding:20px 26px;margin:8px auto 30px;max-width:720px;box-shadow:0 4px 0 #1b8a7e33}
+.chart h1{margin:0 0 12px;font-size:clamp(1.6rem,4.5vw,2.4rem)}
+.chart dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.chart dt{font-weight:700;color:#1b8a7e}.chart dd{margin:0;border-bottom:1px dashed #1b8a7e66}
+.chart .verse{margin:12px 0 0;text-align:left}
+.pawart{width:110px}
+body[data-theme=vet] .card{border-top:8px solid var(--accent)}
+body[data-theme=vet] .tag{background:transparent;color:#1b8a7e;border:2px solid #1b8a7e;border-radius:6px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;transform:rotate(-2deg)}
 h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18px}
 .intro h1{font-family:'Bitter',serif;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.08;max-width:17ch;margin:6px 0 18px}
 .lead{font-size:1.1rem;line-height:1.65;max-width:60ch}
@@ -150,15 +175,21 @@ const T = {
   math:{bg:'#f4f8ff',card:'#fff',ink:'#1d2b53',acc:'#d1495b',font:"'Space Grotesk',sans-serif",pat:'linear-gradient(#3a6ea522 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#3a6ea522 1px,transparent 1px) 0 0/22px 100%',e:'📐➗'}
 };
 
+const svgBg = x => 'url("data:image/svg+xml,' + encodeURIComponent(x) + '")';
+const CIRCUIT = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='#7b5cff' stroke-opacity='.2' stroke-width='1.5'><path d='M0 30h40l10 10h30M60 0v25l15 15M120 90H90l-10 10v20M30 120V95l15-15h20'/><circle cx='80' cy='40' r='3'/><circle cx='45' cy='80' r='3'/><circle cx='85' cy='100' r='3'/><circle cx='60' cy='25' r='3'/></svg>`);
+const PAWS = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='110' height='110'><g fill='#1b8a7e' fill-opacity='.13' transform='rotate(-20 55 55)'><ellipse cx='32' cy='44' rx='6' ry='8'/><ellipse cx='44' cy='34' rx='6' ry='8'/><ellipse cx='58' cy='34' rx='6' ry='8'/><ellipse cx='70' cy='44' rx='6' ry='8'/><path d='M51 50c-10 0-19 9-17 17 1 6 8 6 17 4 9 2 16 2 17-4 2-8-7-17-17-17z'/></g></svg>`);
 const X = {
   cartoon:{bd:'3px solid #111',sh:'5px 5px 0 #111',r:'14px'}, pond:{r:'24px',sh:'0 6px 0 #5aa7b8'},
-  tech:{bd:'1px solid #7b5cff',r:'4px',sh:'0 0 18px #7b5cff44'}, garden:{r:'30px 8px 30px 8px',sh:'0 4px 14px #b8405e22'},
-  tools:{bd:'2px solid #444',r:'3px',sh:'4px 4px 0 #0005'}, vet:{r:'18px',sh:'0 3px 10px #1b8a7e33'},
+  tech:{bd:'1px solid #7b5cff',r:'4px',sh:'0 0 18px #7b5cff44',pat:CIRCUIT}, garden:{r:'30px 8px 30px 8px',sh:'0 4px 14px #b8405e22'},
+  tools:{bd:'2px solid #444',r:'3px',sh:'4px 4px 0 #0005'}, vet:{r:'18px',sh:'0 3px 10px #1b8a7e33',pat:PAWS},
   tactical:{bd:'2px dashed #3b4030',r:'2px'}, scripture:{bd:'1px solid #8a6a3a',r:'2px'},
   dogs:{r:'24px',sh:'0 5px 0 #c98a3a'}, rpg:{bd:'4px double #b8860b',r:'6px'},
   polar:{r:'28px',sh:'0 4px 14px #2f80c433'}, math:{bd:'1px solid #1d2b53',r:'0',sh:'4px 4px 0 #d1495b'}
 };
 for (const k in X) Object.assign(T[k], X[k]);
+for (const k in T) T[k].name = k;
+let curTheme = null;
+const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}};
 
 const PEOPLE = [
   {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
@@ -190,6 +221,7 @@ function daysUntil(m, d){
   return Math.round((t-now)/864e5);
 }
 function setVars(t){
+  curTheme = t ? t.name : null; document.body.dataset.theme = curTheme || '';
   const r = document.body.style;
   if (!t){ ['--bg','--card','--ink','--page-ink','--accent','--font','--pat','--r','--bd','--sh'].forEach(v=>r.removeProperty(v)); return; }
   r.setProperty('--bg',t.bg); r.setProperty('--card',t.card); r.setProperty('--ink',t.ink);
@@ -254,14 +286,36 @@ function renderFamily(){
       <small>${c} on the list · birthday ${MON[m-1].slice(0,3)} ${d}</small></a>`;}).join('')}</div>`;
 }
 
+const ART = {
+  tech: (p, n) => `<section class="term-wrap"><div class="term"><div class="bar"><i></i><i></i><i></i><span>${p.id}@family: ~/wishlist</span></div>
+<pre><b>$</b> whoami
+${p.id}
+<b>$</b> cat about.txt
+${esc(p.likes)}
+<b>$</b> ls items | wc -l
+${n}
+<b>$</b> fortune
+${esc(p.quote||'')}
+<b>$</b> <span class="cur"></span></pre></div>
+<svg class="rig" viewBox="0 0 160 200" role="img" aria-label="Illustration of a gaming PC"><defs><linearGradient id="rgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b6b"/><stop offset=".25" stop-color="#ffd23f"/><stop offset=".5" stop-color="#3fff8b"/><stop offset=".75" stop-color="#3fb7ff"/><stop offset="1" stop-color="#b13bff"/></linearGradient>
+<g id="fan"><circle r="18" fill="#0d1117" stroke="url(#rgb)" stroke-width="3"/><circle r="4" fill="#7b5cff"/><path d="M0-14 3-4M14 0 4 3M0 14-3 4M-14 0-4-3" stroke="#7b5cff" stroke-width="3" stroke-linecap="round"/></g></defs>
+<rect x="20" y="8" width="120" height="184" rx="8" fill="#161b22" stroke="#7b5cff" stroke-width="2"/><rect x="30" y="18" width="100" height="164" rx="4" fill="#0d1117" stroke="#30363d"/>
+<use href="#fan" x="56" y="52"/><use href="#fan" x="56" y="100"/><use href="#fan" x="56" y="148"/>
+<rect x="84" y="96" width="38" height="16" rx="2" fill="#21262d" stroke="url(#rgb)"/><circle cx="96" cy="104" r="5" fill="none" stroke="#3fb950"/><circle cx="110" cy="104" r="5" fill="none" stroke="#3fb950"/>
+<path d="M88 40h30l6 6v30M88 130h26l8 8v30" fill="none" stroke="#7b5cff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="118" cy="40" r="2.5" fill="#3fb950"/></svg></section>`,
+  vet: (p, n) => `<section class="chart"><div><p class="kicker">Patient chart</p><h1>${esc(p.name)}’s wishlist</h1>
+<dl><dt>Patient</dt><dd>${esc(p.name)}</dd><dt>Species</dt><dd>Human</dd><dt>Occupation</dt><dd>Veterinarian</dd><dt>Open requests</dt><dd>${n}</dd></dl>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div>
+<svg class="pawart" viewBox="0 0 120 120" role="img" aria-label="Stethoscope illustration"><path d="M28 12v34a22 22 0 0044 0V12M50 68v14a20 20 0 0040 0V72" fill="none" stroke="#1b8a7e" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="10" r="5" fill="#1b8a7e"/><circle cx="72" cy="10" r="5" fill="#1b8a7e"/><circle cx="90" cy="62" r="10" fill="#fff" stroke="#1b8a7e" stroke-width="5"/></svg></section>`
+};
+
 function renderPerson(p){
   const t = T[p.theme]; setVars(t);
-  const own = me === p.name, pr = profiles[p.id] || {};
+  const own = me === p.name, pr = profiles[p.id] || {}, count = items.filter(i=>i.person===p.id && !i.received).length;
   const rows = [['Sizes',pr.sizes],['Favorites',pr.favorites],['Please don’t buy',pr.avoid],['Allergies',pr.allergies]].filter(r=>r[1]);
   $('#app').innerHTML = `
-    <section class="phead"><h1>${esc(p.name)}’s wishlist</h1><div>${esc(p.likes)}</div>
-      ${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}
-      ${role==='editor'?`<p><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button> <button id="prof" class="ghost">Edit info</button></p>`:''}</section>
+    ${ART[p.theme] ? ART[p.theme](p, count) : `<section class="phead"><h1>${esc(p.name)}’s wishlist</h1><div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}</section>`}
+    ${role==='editor'?`<p class="eb"><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button> <button id="prof" class="ghost">Edit info</button></p>`:''}
     ${rows.length?`<section class="know"><h2>Good to know</h2><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`:''}
     <div class="filters">
       <label>Search<input id="fq" type="search" placeholder="Search this list" value="${esc(F.q)}"></label>
@@ -356,7 +410,7 @@ function card(i, own){
   return `<article class="card ${c && !own && c.by!==me ? 'taken':''}">
     ${i.image?`<img src="${esc(i.image)}" alt="${esc(i.title)}" loading="lazy">`:''}
     <div class="cb"><h3>${esc(i.title)}</h3>
-      <div class="meta"><span class="tag">${PRI[i.priority]||'Would love'}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}</div>
+      <div class="meta"><span class="tag">${(LBL[curTheme]||PRI)[i.priority||2]}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}</div>
       ${i.desc?`<p>${esc(i.desc)}</p>`:''}${sec('Why I want it',i.why)}${sec('What it’ll do for me',i.does)}${sec('Substitutes',i.subs)}
       <div class="row">${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a>`:''}${claimBtn}
       ${role==='editor'?`<button class="ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="ghost" data-act="del" data-id="${i.id}">Delete</button>`:''}</div>
