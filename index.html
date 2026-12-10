@@ -50,6 +50,17 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+/* Zachary: math notebook */
+.notebook{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff linear-gradient(90deg,transparent 38px,#d1495b66 38px,#d1495b66 40px,transparent 40px);border:1px solid #1d2b53;box-shadow:6px 6px 0 #d1495b;padding:24px 28px 24px 56px;margin:8px auto 34px;max-width:760px;color:#1d2b53}
+.notebook h1{margin:0 0 14px;font-size:clamp(1.7rem,5vw,2.6rem)}
+.thm{font-family:'Lora',serif;font-size:1.05rem;margin:4px 0}.thm b{font-style:italic}.qed{margin-left:6px}
+.notebook .verse{text-align:left;margin:12px 0 0}
+.graph{width:170px;flex:none}
+body[data-theme=math] #plist .grid{counter-reset:q}
+body[data-theme=math] .card{counter-increment:q;background-image:linear-gradient(90deg,transparent 34px,#d1495b55 34px,#d1495b55 36px,transparent 36px)}
+body[data-theme=math] .cb{padding-left:46px}
+body[data-theme=math] .cb h3::before{content:counter(q) '. ';color:var(--accent)}
+body[data-theme=math] .tag{background:transparent;color:#1d2b53;border:1px solid #1d2b53;border-radius:0;font-style:italic}
 .eb{text-align:center;margin:0 0 22px}
 /* Jacob: terminal + PC rig */
 .term-wrap{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0 30px}
@@ -189,7 +200,7 @@ const X = {
 for (const k in X) Object.assign(T[k], X[k]);
 for (const k in T) T[k].name = k;
 let curTheme = null;
-const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}};
+const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}, math:{1:'Axiom',2:'Theorem',3:'Corollary'}};
 
 const PEOPLE = [
   {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
@@ -287,6 +298,15 @@ function renderFamily(){
 }
 
 const ART = {
+  math: (p, n) => `<section class="notebook"><div><p class="kicker">Problem set</p><h1>${esc(p.name)}’s wishlist</h1>
+<p class="thm"><b>Theorem.</b> ${esc(p.name)} has ${n} thing${n===1?'':'s'} worth buying.</p>
+<p class="thm"><b>Proof.</b> See below. <span class="qed">∎</span></p>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div>
+<svg class="graph" viewBox="0 0 170 140" role="img" aria-label="Graph with a parabola and a right triangle">
+<path d="M12 122H162M22 132V8" stroke="#1d2b53" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M158 118l5 4-5 4M18 12l4-5 4 5" stroke="#1d2b53" stroke-width="2" fill="none"/>
+<path d="M36 24Q82 150 128 24" stroke="#d1495b" stroke-width="3" fill="none"/>
+<polygon points="40,114 100,114 100,76" fill="#3a6ea522" stroke="#3a6ea5" stroke-width="2"/><path d="M92 114v-8h8" stroke="#3a6ea5" stroke-width="1.5" fill="none"/>
+<g fill="#1d2b53" font-family="Lora,serif" font-style="italic" font-size="13"><text x="66" y="110">a</text><text x="104" y="98">b</text><text x="62" y="86">c</text><text x="130" y="48" font-size="22" font-style="normal">π</text></g></svg></section>`,
   tech: (p, n) => `<section class="term-wrap"><div class="term"><div class="bar"><i></i><i></i><i></i><span>${p.id}@family: ~/wishlist</span></div>
 <pre><b>$</b> whoami
 ${p.id}
