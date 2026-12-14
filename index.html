@@ -50,6 +50,39 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+/* Mitchell: mission brief */
+.brief{max-width:720px;margin:8px auto 36px;background:#ece6d2;color:#22251c;border:3px dashed #3b4030;box-shadow:0 0 0 6px #22251c,0 0 0 8px #a8752a99}
+.brief .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#22251c;color:#ece6d2;padding:8px 18px;letter-spacing:.2em;text-transform:uppercase;font-size:.74rem}
+.brief .main{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;padding:22px 26px}
+.brief h1{margin:0 0 10px;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(1.5rem,5vw,2.3rem)}
+.brief dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}.brief dt{font-weight:700;color:#a8752a;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em}.brief dd{margin:0;border-bottom:1px dashed #3b403077}
+.brief .verse{text-align:left;margin:12px 0 0}.target{width:130px;flex:none}
+body[data-theme=tactical] .cb h3{text-transform:uppercase;letter-spacing:.04em}
+body[data-theme=tactical] .tag{background:#22251c;color:#ece6d2;border-radius:0;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem}
+/* Alex: pegboard workshop */
+.bench{max-width:720px;margin:8px auto 34px;border:4px solid #1f2428;border-radius:4px;overflow:hidden;background:#f4f5f6;color:#1f2428;box-shadow:6px 6px 0 #0005}
+.bench svg{display:block;width:100%;height:auto}
+.bench .cap{padding:16px 24px 20px;border-top:12px solid #000;border-image:repeating-linear-gradient(45deg,#f2b705 0 14px,#1f2428 14px 28px) 12 0 0 0}
+.bench h1{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.4rem);text-transform:uppercase}.bench p{margin:3px 0}.bench .verse{text-align:left}
+body[data-theme=tools] .card{border-left:10px solid var(--accent)}
+body[data-theme=tools] .tag{background:#f2b705;color:#111;border-radius:2px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.72rem}
+/* Stephen: pond */
+.pond{max-width:720px;margin:8px auto 34px;border:3px solid #123a44;border-radius:24px;overflow:hidden;background:#fffdf5;box-shadow:0 6px 0 #5aa7b8;color:#123a44}
+.pond svg{display:block;width:100%;height:auto}.pond .cap{padding:14px 24px 18px}.pond h1{margin:0 0 4px;font-size:clamp(1.6rem,5vw,2.4rem)}.pond p{margin:3px 0}.pond .verse{text-align:left;margin:6px 0 0}
+body[data-theme=pond] .card::before{content:'';display:block;height:12px;background:repeating-linear-gradient(0deg,var(--accent) 0 2px,#fff0 2px 4px)}
+/* Elliot: cartoon title card */
+.toon{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;background:repeating-conic-gradient(#ffd23f 0 12deg,#ffe58a 12deg 24deg);border:4px solid #111;border-radius:18px;padding:30px 28px 34px;margin:8px auto 38px;max-width:720px;box-shadow:8px 8px 0 #111;color:#111}
+.toon .plate{background:#fff;border:4px solid #111;box-shadow:5px 5px 0 #d62828;padding:12px 20px;transform:rotate(-2deg)}
+.toon .plate .kicker{margin:0;color:#d62828}.toon h1{margin:0;font-size:clamp(1.5rem,5vw,2.3rem);text-transform:uppercase}
+.bubble{position:relative;display:inline-block;background:#fff;border:4px solid #111;border-radius:50%/60%;padding:8px 26px;margin:30px 0 0;font-weight:700;font-size:1.35rem;transform:rotate(3deg)}
+.bubble::before{content:'';position:absolute;left:30px;bottom:-24px;border-style:solid;border-width:24px 0 0 26px;border-color:#111 transparent transparent}
+.bubble::after{content:'';position:absolute;left:34px;bottom:-16px;border-style:solid;border-width:18px 0 0 20px;border-color:#fff transparent transparent}
+.hotdog{width:170px;flex:none;filter:drop-shadow(4px 4px 0 #111)}
+/* Sadie: recipe card */
+.recipe{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fffdf5 repeating-linear-gradient(transparent 0 31px,#9bb88a55 31px 32px);border:1px solid #c9b48a;border-top:6px solid #b8405e;border-radius:6px;padding:26px 32px;margin:8px auto 34px;max-width:720px;color:#3d2b30;box-shadow:3px 5px 0 #b8405e33}
+.recipe h1{margin:0 0 10px;font-size:clamp(1.6rem,5vw,2.5rem)}.recipe p{margin:4px 0}.recipe .verse{text-align:left}.bloom{width:150px;flex:none}
+body[data-theme=garden] .card{border-top:5px solid var(--accent);background-image:repeating-linear-gradient(transparent 0 27px,#9bb88a33 27px 28px)}
+body[data-theme=garden] .tag{background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:3px;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
 /* Todd: open book */
 .page-book{text-align:center;max-width:640px;margin:8px auto 34px;padding:26px 28px 24px;background:#fffaf0;border:1px solid #8a6a3a;outline:1px solid #8a6a3a88;outline-offset:-8px;color:#3b2f1e;box-shadow:0 8px 20px #3b2f1e22}
 .page-book h1{margin:4px 0;font-size:clamp(1.7rem,5vw,2.5rem)}.page-book .verse{max-width:36ch;margin:8px auto 0}.page-book .small{margin:6px 0 0;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
@@ -222,18 +255,19 @@ const T = {
 const svgBg = x => 'url("data:image/svg+xml,' + encodeURIComponent(x) + '")';
 const CIRCUIT = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='#7b5cff' stroke-opacity='.2' stroke-width='1.5'><path d='M0 30h40l10 10h30M60 0v25l15 15M120 90H90l-10 10v20M30 120V95l15-15h20'/><circle cx='80' cy='40' r='3'/><circle cx='45' cy='80' r='3'/><circle cx='85' cy='100' r='3'/><circle cx='60' cy='25' r='3'/></svg>`);
 const PAWS = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='110' height='110'><g fill='#1b8a7e' fill-opacity='.13' transform='rotate(-20 55 55)'><ellipse cx='32' cy='44' rx='6' ry='8'/><ellipse cx='44' cy='34' rx='6' ry='8'/><ellipse cx='58' cy='34' rx='6' ry='8'/><ellipse cx='70' cy='44' rx='6' ry='8'/><path d='M51 50c-10 0-19 9-17 17 1 6 8 6 17 4 9 2 16 2 17-4 2-8-7-17-17-17z'/></g></svg>`);
+const CAMO = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill='#000' fill-opacity='.16'><ellipse cx='40' cy='50' rx='38' ry='22' transform='rotate(-20 40 50)'/><ellipse cx='150' cy='40' rx='30' ry='18' transform='rotate(25 150 40)'/><ellipse cx='110' cy='130' rx='42' ry='20' transform='rotate(-10 110 130)'/><ellipse cx='30' cy='170' rx='28' ry='16'/></g><g fill='#a8752a' fill-opacity='.16'><ellipse cx='95' cy='45' rx='24' ry='14' transform='rotate(40 95 45)'/><ellipse cx='185' cy='150' rx='30' ry='18' transform='rotate(-30 185 150)'/><ellipse cx='60' cy='110' rx='22' ry='12'/></g></svg>`);
 const X = {
   cartoon:{bd:'3px solid #111',sh:'5px 5px 0 #111',r:'14px'}, pond:{r:'24px',sh:'0 6px 0 #5aa7b8'},
   tech:{bd:'1px solid #7b5cff',r:'4px',sh:'0 0 18px #7b5cff44',pat:CIRCUIT}, garden:{r:'30px 8px 30px 8px',sh:'0 4px 14px #b8405e22'},
   tools:{bd:'2px solid #444',r:'3px',sh:'4px 4px 0 #0005'}, vet:{r:'18px',sh:'0 3px 10px #1b8a7e33',pat:PAWS},
-  tactical:{bd:'2px dashed #3b4030',r:'2px'}, scripture:{bd:'1px solid #8a6a3a',r:'2px'},
+  tactical:{bd:'2px dashed #3b4030',r:'2px',pat:CAMO}, scripture:{bd:'1px solid #8a6a3a',r:'2px'},
   dogs:{r:'24px',sh:'0 5px 0 #c98a3a'}, rpg:{bd:'4px double #b8860b',r:'6px'},
   polar:{r:'28px',sh:'0 4px 14px #2f80c433'}, math:{bd:'1px solid #1d2b53',r:'0',sh:'4px 4px 0 #d1495b'}
 };
 for (const k in X) Object.assign(T[k], X[k]);
 for (const k in T) T[k].name = k;
 let curTheme = null;
-const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}, math:{1:'Axiom',2:'Theorem',3:'Corollary'}, rpg:{1:'Legendary',2:'Rare',3:'Common'}, dogs:{1:'Top dog',2:'Wag-worthy',3:'Small treat'}};
+const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}, math:{1:'Axiom',2:'Theorem',3:'Corollary'}, rpg:{1:'Legendary',2:'Rare',3:'Common'}, dogs:{1:'Top dog',2:'Wag-worthy',3:'Small treat'}, pond:{1:'Hooked',2:'Nibbling',3:'Just floating by'}, cartoon:{1:'Star billing',2:'Featured',3:'Cameo'}, garden:{1:'Main course',2:'Side dish',3:'Garnish'}, tactical:{1:'Priority one',2:'Standard issue',3:'Optional kit'}, tools:{1:'Shop essential',2:'Good to have',3:'Spare'}};
 
 const PEOPLE = [
   {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
@@ -330,7 +364,38 @@ function renderFamily(){
       <small>${c} on the list · birthday ${MON[m-1].slice(0,3)} ${d}</small></a>`;}).join('')}</div>`;
 }
 
+const noEmoji = q => String(q||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').trim();
 const ART = {
+  tactical: (p, n) => `<section class="brief"><div class="top"><span>Mission brief</span><span>Status: awaiting resupply</span></div><div class="main">
+<svg class="target" viewBox="0 0 120 120" role="img" aria-label="Paper target"><circle cx="60" cy="60" r="56" fill="#f1ede0" stroke="#22251c" stroke-width="2.5"/><circle cx="60" cy="60" r="43" fill="#22251c"/><circle cx="60" cy="60" r="31" fill="#f1ede0"/><circle cx="60" cy="60" r="19" fill="#a8752a"/><circle cx="60" cy="60" r="7" fill="#22251c"/>
+<path d="M60 2V118M2 60H118" stroke="#a8752a" stroke-width="1.5" opacity=".7"/><g fill="#111" stroke="#f1ede0" stroke-width="1"><circle cx="66" cy="55" r="2.8"/><circle cx="55" cy="64" r="2.8"/><circle cx="62" cy="68" r="2.8"/></g></svg>
+<div><h1>${esc(p.name)}’s wishlist</h1><dl><dt>Callsign</dt><dd>${esc(p.name)}</dd><dt>Specialties</dt><dd>${esc(p.likes)}</dd><dt>Loadout items</dt><dd>${n}</dd></dl>${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></div></section>`,
+  tools: (p, n) => `<section class="bench"><svg viewBox="0 0 300 130" role="img" aria-label="Pegboard with a hammer, wrench and screwdriver">
+<defs><pattern id="peg" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#b98f58"/><circle cx="8" cy="8" r="2.2" fill="#6e5230"/></pattern></defs><rect width="300" height="130" fill="url(#peg)"/>
+<g transform="rotate(-18 70 65)"><rect x="64" y="30" width="12" height="86" rx="4" fill="#a8743a" stroke="#5a3b17" stroke-width="2"/><rect x="44" y="18" width="54" height="22" rx="3" fill="#8b949e" stroke="#3b4148" stroke-width="2"/><path d="M44 22l-13 7v2l13 6z" fill="#8b949e" stroke="#3b4148" stroke-width="2"/></g>
+<g transform="rotate(22 150 65)"><rect x="144" y="38" width="12" height="84" rx="6" fill="#aab2b9" stroke="#444" stroke-width="2"/><circle cx="150" cy="30" r="18" fill="#aab2b9" stroke="#444" stroke-width="2"/><rect x="143" y="8" width="14" height="22" fill="#b98f58"/></g>
+<g transform="rotate(-8 230 65)"><rect x="228" y="14" width="4" height="48" fill="#c9d1d9" stroke="#444"/><rect x="219" y="60" width="22" height="58" rx="9" fill="#e85d04" stroke="#7a2f00" stroke-width="2"/></g></svg>
+<div class="cap"><h1>${esc(p.name)}’s wishlist</h1><p>Workshop inventory · <b>${n}</b> tool${n===1?'':'s'} on order</p>${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
+  pond: (p, n) => `<section class="pond"><svg viewBox="0 0 300 150" role="img" aria-label="A rubber duck floating on a pond with fish below">
+<rect width="300" height="72" fill="#bfe6f0"/><rect y="72" width="300" height="78" fill="#3d9bb6"/><rect y="104" width="300" height="46" fill="#2a7f9a"/>
+<path d="M0 72q12-5 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+<ellipse cx="238" cy="80" rx="18" ry="5" fill="#4c9a4a"/><ellipse cx="262" cy="86" rx="11" ry="3.5" fill="#5fb05a"/>
+<ellipse cx="150" cy="64" rx="29" ry="16" fill="#ffd23f" stroke="#e0a500" stroke-width="2"/><circle cx="173" cy="44" r="12" fill="#ffd23f" stroke="#e0a500" stroke-width="2"/><ellipse cx="187" cy="47" rx="8" ry="3.5" fill="#f97316"/><circle cx="176" cy="41" r="2.2" fill="#123a44"/><path d="M130 62q14 8 28-2" fill="none" stroke="#e0a500" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M112 74q9-6 19 0t19 0 19 0 19 0 19 0v10H112z" fill="#3d9bb6" opacity=".92"/><ellipse cx="150" cy="77" rx="44" ry="4" fill="none" stroke="#fff" stroke-opacity=".55"/>
+<g><ellipse cx="86" cy="116" rx="19" ry="9" fill="#f08a24"/><path d="M68 116l-13-9v18z" fill="#f08a24"/><circle cx="97" cy="113" r="2" fill="#123a44"/></g>
+<g><ellipse cx="214" cy="130" rx="14" ry="6.5" fill="#f4c542"/><path d="M200 130l-10-7v14z" fill="#f4c542"/><circle cx="222" cy="128" r="1.6" fill="#123a44"/></g>
+<g fill="none" stroke="#fff" stroke-opacity=".6"><circle cx="108" cy="104" r="3"/><circle cx="112" cy="94" r="2"/><circle cx="196" cy="118" r="2.5"/></g></svg>
+<div class="cap"><h1>${esc(p.name)}’s wishlist</h1><p>${esc(p.likes)}</p><p><b>Catches so far:</b> ${n}</p>${p.quote?`<p class="verse">${esc(noEmoji(p.quote))}</p>`:''}</div></section>`,
+  cartoon: (p, n) => `<section class="toon"><svg class="hotdog" viewBox="0 0 160 80" role="img" aria-label="Hot dog with mustard">
+<rect x="8" y="30" width="144" height="34" rx="17" fill="#e8a24a" stroke="#111" stroke-width="4"/><rect x="2" y="26" width="156" height="24" rx="12" fill="#c8402a" stroke="#111" stroke-width="4"/>
+<path d="M20 38l10-8 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-8" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 44h132a14 14 0 010 24H14a14 14 0 010-24z" fill="#f2b35e" stroke="#111" stroke-width="4"/></svg>
+<div><div class="plate"><p class="kicker">Now showing</p><h1>${esc(p.name)}’s wishlist</h1></div>${p.quote?`<p class="bubble">${esc(noEmoji(p.quote))}</p>`:''}<p><b>${n}</b> item${n===1?'':'s'} in the feature presentation</p></div></section>`,
+  garden: (p, n) => `<section class="recipe"><svg class="bloom" viewBox="0 0 160 150" role="img" aria-label="A daisy and a wooden spoon">
+<g transform="rotate(28 112 80)"><rect x="107" y="58" width="9" height="82" rx="4.5" fill="#c58b4e"/><ellipse cx="111" cy="46" rx="15" ry="22" fill="#d9a066"/></g>
+<path d="M60 84c-2 22 2 40 0 58" stroke="#4c8a4a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="116" rx="14" ry="6" transform="rotate(-30 44 116)" fill="#6aa862"/>
+<g transform="translate(60 58)" fill="#fff" stroke="#b8405e" stroke-width="2.5"><ellipse cy="-24" rx="9" ry="17"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(45)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(90)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(135)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(180)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(225)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(270)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(315)"/><circle r="11" fill="#f2b134" stroke="#c98a12"/></g></svg>
+<div><p class="kicker">From the kitchen of</p><h1>${esc(p.name)}</h1><p><b>Recipe for:</b> a very good gift</p><p><b>Ingredients:</b> ${n} item${n===1?'':'s'}</p><p><b>Serves:</b> one happy ${esc(p.name)}</p>${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
   scripture: (p, n) => `<section class="page-book"><svg class="book" viewBox="0 0 160 110" role="img" aria-label="Open book with a ribbon bookmark">
 <path d="M6 20v76c22-8 52-8 74 4 22-12 52-12 74-4V20" fill="#7a4a1e" stroke="#5a3514" stroke-width="3" stroke-linejoin="round"/>
 <path d="M80 20C60 8 30 8 12 16v74c20-8 48-8 68 4z" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.5"/><path d="M80 20C100 8 130 8 148 16v74c-20-8-48-8-68 4z" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.5"/>
