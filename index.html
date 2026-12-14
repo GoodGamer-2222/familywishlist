@@ -50,6 +50,40 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+footer{max-width:1100px;margin:24px auto 40px;padding:16px 20px 0;opacity:.75;font-size:.9rem;border-top:1px solid #0002;white-space:pre-wrap}
+.bday{background:var(--accent);color:#fff;text-align:center;padding:12px 16px;border-radius:12px;font-weight:700;font-size:1.2rem;margin:0 0 18px}
+.tl{overflow-x:auto;margin:0 0 22px}.tl>div{position:relative;min-width:880px;height:150px;margin:0 18px}
+.tl .axis{position:absolute;left:0;right:0;bottom:34px;height:2px;background:currentColor;opacity:.35}
+.tl .tick{position:absolute;bottom:28px;width:1px;height:14px;background:currentColor;opacity:.4}
+.tl .mo{position:absolute;bottom:8px;font-size:.75rem;opacity:.75;transform:translateX(-50%)}
+.tl .dot{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;transform:translateX(-50%);box-shadow:0 0 0 3px var(--bg)}
+.adm h2{font-size:1.1rem;margin:26px 0 10px}.adm textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #0003}
+.pills button{margin:0 6px 8px 0}
+.admrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--card);color:var(--ink);padding:10px 14px;border-radius:10px;margin-bottom:8px}
+details.more{margin:2px 0}details.more summary,.know summary{cursor:pointer;font-weight:600}
+details.more summary{color:var(--accent);font-size:.92rem;padding:4px 0}
+details.more[open] summary{margin-bottom:6px}details.more img{margin-bottom:8px;border-radius:8px}
+.miss{font-size:.85rem;opacity:.75;font-style:italic}
+.tag.grp{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+.know summary{font-size:1.05rem}.know[open] summary{margin-bottom:10px}
+.eb input{font:inherit;padding:8px 12px;border-radius:999px;border:1px solid #0004;width:min(340px,70vw);background:#fff;color:#222}
+.sortbar{margin:0 0 16px}.sortbar button{margin-right:6px}
+.fam{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.fam a{display:flex;gap:14px;align-items:center;padding:12px 16px;background:var(--card);color:var(--ink);border-radius:10px;border-left:8px solid var(--c);text-decoration:none;transition:border-left-width .15s,background .15s}
+.fam a:hover,.fam a:focus-visible{border-left-width:14px;background:color-mix(in srgb,var(--c) 9%,var(--card))}
+.mono2{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--tc);display:grid;place-items:center;font-weight:700;font-size:1.25rem}
+.fam b{font-size:1.12rem}.fam small{display:block;opacity:.75}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{font-size:.75rem;padding:2px 10px;border-radius:999px;background:#0000000d;border:1px solid #0002}
+.chip.hot{background:var(--c);color:var(--tc);border-color:transparent}
+.panel{background:var(--card);color:var(--ink);padding:14px 18px;border-radius:12px;margin-bottom:16px}
+.panel input{font:inherit;padding:6px 10px;border:1px solid #0003;border-radius:8px;width:8em}
+.panel .small{margin:12px 0 4px}
+.claimlist li.cl{display:block}
+.top2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.stat{display:flex;gap:12px;align-items:center;margin-top:10px}.stat select{font:inherit;padding:6px;border-radius:8px}
+.bar2{flex:1;height:10px;background:#0002;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar2 i{display:block;height:100%;background:var(--accent);transition:width .3s}.bar2.over i{background:#c0392b}
+.note{width:100%;margin-top:8px;font:inherit;padding:7px 10px;border:1px solid #0003;border-radius:8px;background:#fff;color:#222}
 /* Mitchell: mission brief */
 .brief{max-width:720px;margin:8px auto 36px;background:#ece6d2;color:#22251c;border:3px dashed #3b4030;box-shadow:0 0 0 6px #22251c,0 0 0 8px #a8752a99}
 .brief .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#22251c;color:#ece6d2;padding:8px 18px;letter-spacing:.2em;text-transform:uppercase;font-size:.74rem}
@@ -171,8 +205,9 @@ h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18p
 </style>
 </head>
 <body>
-<header><a href="#">Family Wishlist</a><nav><a href="#family">Family</a><a href="#surprise">Gift ideas</a><a href="#claims">My claims</a><a href="#hall">Hall of Fame</a><span id="auth"></span></nav></header>
+<header><a href="#">Family Wishlist</a><nav><a href="#family">Family</a><a href="#surprise">Gift ideas</a><a href="#claims">My claims</a><a href="#hall">Hall of Fame</a><a href="#admin" id="adm" hidden>Admin</a><span id="auth"></span></nav></header>
 <main id="app"></main>
+<footer id="foot"></footer>
 
 <dialog id="unlockDlg"><form method="dialog" id="unlockForm">
 <h2>Unlock claiming</h2>
@@ -193,6 +228,7 @@ h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18p
 <label>Why I want it<textarea name="why" rows="2"></textarea></label>
 <label>What it’ll do for me<textarea name="does" rows="2"></textarea></label>
 <label>Possible substitutes<textarea name="subs" rows="2"></textarea></label>
+<label><input type="checkbox" name="group" style="width:auto"> Better as a group gift (expensive)</label>
 <label><input type="checkbox" name="received" style="width:auto"> Received it 🎉 (moves to the Hall of Fame)</label>
 <label>Thank-you note<textarea name="note" rows="2"></textarea></label>
 <label>Photo link (optional)<input name="photo" type="url"></label>
@@ -307,6 +343,8 @@ function setVars(t){
 }
 
 function renderAuth(){
+  $('#adm').hidden = role !== 'editor';
+  $('#foot').textContent = aboutText || 'Made by Stephen for the family.';
   $('#auth').innerHTML = role
     ? `<span>Hi, ${esc(me)}${role==='editor'?' (editor)':''}</span> <button class="ghost" id="out">Lock</button>`
     : `<button id="in">Unlock claiming</button>`;
@@ -331,11 +369,76 @@ function bdayLine(){
   return b.n===0 ? `It’s ${b.p.name}’s birthday today` : `Next birthday: ${b.p.name}, ${MON[b.m-1]} ${b.d} (${b.n} day${b.n>1?'s':''} away)`;
 }
 
+let aboutText = '', AD = {who:null};
+const EMPTY = {
+  tech:'No items yet. {n}’s list is still compiling.', pond:'Nothing here yet. {n} is still waiting for a bite.', cartoon:'The feature presentation hasn’t started. Check back soon.',
+  garden:'The recipe box is empty for now. Something good is still cooking.', tools:'The pegboard’s bare. Tools on order will show up here.', vet:'No open requests. The chart is clear.',
+  tactical:'No requests filed yet. Awaiting orders.', scripture:'Nothing has been recorded yet. Check back soon.', dogs:'No treats requested yet. {n} is still sniffing around.',
+  rpg:'The quest board is empty. No quests have been posted yet.', polar:'The log is empty. Even the polar bear is waiting.', math:'No problems on this worksheet yet. Check back soon.'
+};
+const bdayToday = p => { const [m,d] = p.bday.split('-').map(Number); return daysUntil(m,d) === 0; };
+function popOnce(k){ try{ if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); }catch{} setTimeout(confetti, 300); }
+function bdayBanner(p){ if (!bdayToday(p)) return ''; popOnce('bd'+p.id); return `<div class="bday">Happy birthday, ${esc(p.name)}!</div>`; }
+function homeBanner(){ const l = PEOPLE.filter(bdayToday); if (!l.length) return ''; popOnce('bdhome');
+  return `<div class="bday">Happy birthday, ${l.map(p=>esc(p.name)).join(' and ')}!</div>`; }
+function monthLine(){
+  const mo = new Date().getMonth()+1, l = PEOPLE.filter(p=>+p.bday.slice(0,2)===mo).map(p=>`${esc(p.name)} (${MON[mo-1].slice(0,3)} ${+p.bday.slice(3)})`);
+  return l.length ? `<p class="small">Birthdays this month: ${l.join(', ')}</p>` : '';
+}
+function timeline(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  const dots = PEOPLE.map(p=>{ const [m,d] = p.bday.split('-').map(Number); return {p,m,d,n:daysUntil(m,d)}; }).sort((a,b)=>a.n-b.n);
+  const mons = []; for (let k=1; k<=12; k++){ const t = new Date(now.getFullYear(), now.getMonth()+k, 1), x = Math.round((t-now)/864e5)/365*100; if (x<=100) mons.push({l:MON[t.getMonth()].slice(0,3), x}); }
+  return `<div class="tl" role="img" aria-label="Birthdays over the next year"><div><span class="axis"></span>
+    <span class="mo" style="left:0">Today</span>${mons.map(m=>`<span class="tick" style="left:${m.x}%"></span><span class="mo" style="left:${m.x}%">${m.l}</span>`).join('')}
+    ${dots.map((r,i)=>`<a class="dot" href="#${r.p.id}" title="${esc(r.p.name)} · ${MON[r.m-1]} ${r.d}" style="left:${r.n/365*100}%;top:${4+(i%3)*38}px;background:${T[r.p.theme].acc}">${esc(r.p.name[0])}</a>`).join('')}</div></div>`;
+}
+function openProfile(id){
+  profFor = id; const f = $('#profForm'), d = profiles[id]||{};
+  ['sizes','favorites','avoid','allergies'].forEach(k=>f.elements[k].value = d[k]||''); profDlg.showModal();
+}
+async function quickAdd(pid, input){
+  const link = safeUrl(input.value.trim());
+  if (!link) return alert('Paste a full link that starts with https://');
+  let title = '';
+  try{ const u = new URL(link);
+    const seg = u.pathname.split('/').filter(x=>x.length>8 && !/^B0[A-Z0-9]{8}$/i.test(x))[0] || '';
+    title = decodeURIComponent(seg).replace(/[-_+]+/g,' ').trim() || u.hostname.replace('www.',''); }catch{}
+  title = title.replace(/\b\w/g,c=>c.toUpperCase()).slice(0,120);
+  const data = {person:pid, title, link, image:'', price:'', priority:2, desc:'', why:'', does:'', subs:'', updated:Date.now()};
+  try{ const ref = await addDoc(collection(db,'items'), data); input.value=''; openItem({id:ref.id, ...data}, pid); }
+  catch(e){ alert('That didn’t save: ' + e.message); }
+}
+function renderAdmin(){
+  setVars(null);
+  if (role !== 'editor'){ $('#app').innerHTML = '<h1 class="pg">Admin</h1><p class="lead">This page is for editors. Enter the editor passcode (top right) to use it.</p>'; return; }
+  const p = PEOPLE.find(x=>x.id===AD.who), list = p ? items.filter(i=>i.person===p.id) : [];
+  $('#app').innerHTML = `<div class="adm"><h1 class="pg">Admin</h1>
+    <h2>1. Whose list?</h2><div class="pills">${PEOPLE.map(x=>`<button class="${x.id===AD.who?'':'ghost'}" data-who="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    ${p ? `<h2>2. What would you like to do for ${esc(p.name)}?</h2>
+      <p><button id="a-add">Add an item</button> <button id="a-imp" class="ghost">Import from Amazon</button> <button id="a-info" class="ghost">Edit sizes and allergies</button> <a class="btn" href="#${p.id}">View their page</a></p>
+      <p class="eb" style="text-align:left"><input id="qa" type="url" placeholder="Paste a link to quick add"> <button id="qab">Quick add</button></p>
+      <h2>3. Their items (${list.length})</h2>
+      ${list.length ? list.map(i=>`<div class="admrow"><span><b>${esc(i.title)}</b>${i.received?' · received':''}</span><span><button class="ghost" data-act="edit" data-id="${i.id}">Edit</button> <button class="ghost" data-act="recv" data-id="${i.id}">${i.received?'Undo received':'Mark received'}</button> <button class="ghost" data-act="del" data-id="${i.id}">Delete</button></span></div>`).join('') : '<p>No items yet. Add one above.</p>'}`
+    : '<p class="small">Pick a name to see what you can do.</p>'}
+    <h2>Site settings</h2><label>About text (shows at the bottom of every page)<textarea id="about" rows="3">${esc(aboutText)}</textarea></label>
+    <p><button id="a-save">Save about text</button></p></div>`;
+  const A = $('#app');
+  A.querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click', ()=>{ AD.who = b.dataset.who; render(); }));
+  A.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, AD.who)));
+  $('#a-add')?.addEventListener('click', ()=>openItem(null, AD.who));
+  $('#a-imp')?.addEventListener('click', ()=>{ impFor = AD.who; $('#impErr').textContent=''; impDlg.showModal(); });
+  $('#a-info')?.addEventListener('click', ()=>openProfile(AD.who));
+  $('#qab')?.addEventListener('click', ()=>quickAdd(AD.who, $('#qa')));
+  $('#a-save')?.addEventListener('click', async ()=>{ try{ await setDoc(doc(db,'site','about'), {text:$('#about').value.trim()}); alert('Saved.'); }catch(e){ alert('That didn’t save: ' + e.message); } });
+}
+
 function render(){
   renderAuth();
   const h = location.hash.slice(1);
   if (h === 'family') return renderFamily();
   if (h === 'claims') return renderClaims();
+  if (h === 'admin') return renderAdmin();
   if (h === 'surprise') return renderSurprise();
   if (h === 'hall') return renderHall();
   const p = PEOPLE.find(x => x.id === h);
@@ -344,7 +447,7 @@ function render(){
 
 function renderHome(){
   setVars(null);
-  $('#app').innerHTML = `<section class="intro"><p class="kicker">${bdayLine()}</p>
+  $('#app').innerHTML = `${homeBanner()}<section class="intro"><p class="kicker">${bdayLine()}</p>${monthLine()}
     <h1>Everything we’re hoping for, in one place.</h1>
     <p class="lead">Birthdays sneak up, and nobody wants to buy the wrong thing. Everyone in the family has a list here with the exact model, why they want it, and a backup in case it’s sold out. We’ve also written down sizes, favorites, and the stuff to steer clear of.</p>
     <div class="how">
@@ -355,13 +458,23 @@ function renderHome(){
     <p class="small">${daysUntil(1,1)} days until New Year’s.</p></section>`;
 }
 
+let FS = 'bday';
 function renderFamily(){
   setVars(null);
-  $('#app').innerHTML = `<p class="kicker">${bdayLine()}</p><h1 class="pg">The family</h1><div class="grid">${PEOPLE.map((p,i)=>{
-    const t = T[p.theme], [m,d] = p.bday.split('-').map(Number), c = items.filter(x=>x.person===p.id && !x.received).length;
-    return `<a class="person" href="#${p.id}" style="--t-bg:${t.bg};--t-ink:${t.pink||t.ink};--t-acc:${t.acc};--t-font:${t.font};--tilt:${(i%3-1)*0.9}deg">
-      <span class="mono">${esc(p.name[0])}</span><h2>${esc(p.name)}</h2><small>${esc(p.likes)}</small>
-      <small>${c} on the list · birthday ${MON[m-1].slice(0,3)} ${d}</small></a>`;}).join('')}</div>`;
+  const now = Date.now();
+  const rows = PEOPLE.map(p=>{ const [m,d] = p.bday.split('-').map(Number), all = items.filter(x=>x.person===p.id && !x.received);
+    return {p, m, d, n:daysUntil(m,d), c:all.length, fresh:all.filter(x=>now-(x.updated||0) < 7*864e5).length}; })
+    .sort((a,b)=> FS==='name' ? a.p.name.localeCompare(b.p.name) : a.n-b.n);
+  $('#app').innerHTML = `<p class="kicker">${bdayLine()}</p><h1 class="pg">The family</h1>${timeline()}
+    <p class="sortbar">Sort by <button class="${FS==='bday'?'':'ghost'}" data-sort="bday">Next birthday</button><button class="${FS==='name'?'':'ghost'}" data-sort="name">Name</button></p>
+    <ul class="fam">${rows.map(r=>{ const t = T[r.p.theme];
+      const chips = [`<span class="chip">${r.c} item${r.c===1?'':'s'}</span>`,
+        r.fresh ? `<span class="chip hot">${r.fresh} new</span>` : '',
+        r.n<=30 ? `<span class="chip hot">${r.n===0?'Birthday today':'Birthday in '+r.n+' days'}</span>` : `<span class="chip">${MON[r.m-1].slice(0,3)} ${r.d}</span>`,
+        role==='editor' && !profiles[r.p.id]?.sizes ? '<span class="chip">Needs sizes</span>' : ''].join('');
+      return `<li><a href="#${r.p.id}" style="--c:${t.acc};--tc:#fff"><span class="mono2" style="font-family:${t.font}">${esc(r.p.name[0])}</span>
+        <span><b style="font-family:${t.font}">${esc(r.p.name)}</b><small>${esc(r.p.likes)}</small><span class="chips">${chips}</span></span></a></li>`; }).join('')}</ul>`;
+  $('#app').querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click', ()=>{ FS = b.dataset.sort; render(); }));
 }
 
 const noEmoji = q => String(q||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').trim();
@@ -464,9 +577,9 @@ function renderPerson(p){
   const own = me === p.name, pr = profiles[p.id] || {}, count = items.filter(i=>i.person===p.id && !i.received).length;
   const rows = [['Sizes',pr.sizes],['Favorites',pr.favorites],['Please don’t buy',pr.avoid],['Allergies',pr.allergies]].filter(r=>r[1]);
   $('#app').innerHTML = `
-    ${ART[p.theme] ? ART[p.theme](p, count) : `<section class="phead"><h1>${esc(p.name)}’s wishlist</h1><div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}</section>`}
-    ${role==='editor'?`<p class="eb"><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button> <button id="prof" class="ghost">Edit info</button></p>`:''}
-    ${rows.length?`<section class="know"><h2>Good to know</h2><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`:''}
+    ${bdayBanner(p)}${ART[p.theme] ? ART[p.theme](p, count) : `<section class="phead"><h1>${esc(p.name)}’s wishlist</h1><div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}</section>`}
+    ${role==='editor'?`<p class="eb"><input id="qa" type="url" placeholder="Paste a link to quick add"> <button id="qab">Quick add</button><br><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button> <button id="prof" class="ghost">Edit info</button></p>`:''}
+    ${rows.length?`<details class="know"><summary>Good to know</summary><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></details>`:''}
     <div class="filters">
       <label>Search<input id="fq" type="search" placeholder="Search this list" value="${esc(F.q)}"></label>
       <label>Priority<select id="fp">${opt(PRI_O,F.pri)}</select></label>
@@ -475,9 +588,9 @@ function renderPerson(p){
     </div><div id="plist"></div>`;
   drawList(p, own);
   $('#add')?.addEventListener('click', ()=>openItem(null, p.id));
+  $('#qab')?.addEventListener('click', ()=>quickAdd(p.id, $('#qa')));
   $('#imp')?.addEventListener('click', ()=>{ impFor = p.id; $('#impErr').textContent=''; impDlg.showModal(); });
-  $('#prof')?.addEventListener('click', ()=>{ profFor = p.id; const f=$('#profForm'), d=profiles[p.id]||{};
-    ['sizes','favorites','avoid','allergies'].forEach(k=>f.elements[k].value = d[k]||''); profDlg.showModal(); });
+  $('#prof')?.addEventListener('click', ()=>openProfile(p.id));
   $('#fq').addEventListener('input', e=>{ F.q = e.target.value; drawList(p, own); });
   $('#fp').addEventListener('change', e=>{ F.pri = e.target.value; drawList(p, own); });
   $('#fm').addEventListener('change', e=>{ F.max = e.target.value; drawList(p, own); });
@@ -491,24 +604,46 @@ function drawList(p, own){
     .sort((a,b)=>(a.priority||2)-(b.priority||2));
   const got = all.filter(i=>i.received);
   $('#plist').innerHTML = (list.length ? `<div class="grid">${list.map(i=>card(i,own)).join('')}</div>`
-    : `<p class="empty">${all.length ? 'Nothing matches those filters.' : 'Nothing here yet.'}${role==='editor'&&!all.length?' Use “Add item” or the Amazon import to get this list started.':''}</p>`)
+    : `<p class="empty">${all.length ? 'Nothing matches those filters.' : (EMPTY[p.theme]||'Nothing here yet.').replace('{n}',p.name)}${role==='editor'&&!all.length?' Use “Add item” or the Amazon import to get this list started.':''}</p>`)
     + (got.length ? `<details class="got"><summary>Already received (${got.length})</summary><div class="grid">${got.map(i=>card(i,own)).join('')}</div></details>` : '');
   $('#plist').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, p.id)));
 }
 
+const ST = ['Not bought','Bought','Shipped','Arrived','Wrapped','Gifted'];
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99';
+  c.width = innerWidth; c.height = innerHeight; document.body.append(c);
+  const x = c.getContext('2d'), cols = ['#e63946','#f4a261','#2a9d8f','#457b9d','#ffd23f','#9b5de5'];
+  const ps = Array.from({length:140}, ()=>({x:Math.random()*c.width, y:-20-Math.random()*c.height*.5, vx:(Math.random()-.5)*4, vy:2+Math.random()*4, r:4+Math.random()*5, c:cols[Math.random()*6|0], a:Math.random()*6}));
+  let f = 0; (function t(){ x.clearRect(0,0,c.width,c.height);
+    ps.forEach(q=>{ q.x+=q.vx; q.y+=q.vy; q.a+=.1; x.fillStyle=q.c; x.save(); x.translate(q.x,q.y); x.rotate(q.a); x.fillRect(-q.r,-q.r/2,q.r*2,q.r); x.restore(); });
+    ++f < 160 ? requestAnimationFrame(t) : c.remove(); })();
+}
 function renderClaims(){
   setVars(null);
   if (!role){ $('#app').innerHTML = `<h1 class="pg">My claims</h1><p class="lead">Enter the family passcode (top right) to see what you’ve signed up to buy.</p>`; return; }
   const mine = items.filter(i=>{ const c = claims[i.id]; return c && (c.by===me || (c.crew||[]).includes(me)) && !i.received; });
-  const total = mine.reduce((t,i)=>t + num(i.price)/(1+(claims[i.id].crew||[]).length), 0);
-  $('#app').innerHTML = `<h1 class="pg">My claims</h1>
-    ${mine.length ? `<p class="lead">${mine.length} gift${mine.length>1?'s':''}, about $${total.toFixed(2)} total. Group gifts are counted as your share.</p>
-    <ul class="claimlist">${mine.map(i=>{ const c = claims[i.id], who = PEOPLE.find(x=>x.id===i.person);
-      return `<li><span><b>${esc(i.title)}</b><br><small>For ${esc(who?.name)}${i.price?' · '+esc(i.price):''}${(c.crew||[]).length?' · group gift':''}</small></span>
-      <span>${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a> `:''}
-      <button class="ghost" data-act="${c.by===me?'unclaim':'leave'}" data-id="${i.id}">${c.by===me?'Unclaim':'Leave group'}</button></span></li>`; }).join('')}</ul>`
-    : `<p class="lead">You haven’t claimed anything yet. Browse the Family tab, or try Gift ideas if you’re stuck.</p>`}`;
-  $('#app').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id)));
+  const share = i => num(i.price)/(1+(claims[i.id].crew||[]).length);
+  const spent = mine.reduce((t,i)=>t+share(i), 0), budget = +localStorage.getItem('budget') || 0;
+  const prog = mine.length ? mine.reduce((t,i)=>t+(claims[i.id].status||0), 0)/(mine.length*5)*100 : 0;
+  $('#app').innerHTML = `<h1 class="pg">My claims</h1>` + (mine.length ? `
+    <div class="panel"><label>My budget $<input id="bud" type="number" min="0" step="5" value="${budget||''}" placeholder="optional"></label>
+      <p class="small">Planned spending: $${spent.toFixed(2)}${budget?` of $${budget} · ${spent>budget?'$'+(spent-budget).toFixed(2)+' over':'$'+(budget-spent).toFixed(2)+' left'}`:''} (group gifts count as your share)</p>
+      ${budget?`<div class="bar2 ${spent>budget?'over':''}"><i style="width:${Math.min(100,spent/budget*100)}%"></i></div>`:''}
+      <p class="small">Overall progress: ${Math.round(prog)}%</p><div class="bar2"><i style="width:${prog}%"></i></div></div>
+    <ul class="claimlist">${mine.map(i=>{ const c = claims[i.id], st = c.status||0, who = PEOPLE.find(x=>x.id===i.person);
+      return `<li class="cl"><div class="top2"><span><b>${esc(i.title)}</b><br><small>For ${esc(who?.name)}${i.price?' · '+esc(i.price):''}${(c.crew||[]).length?' · group gift':''}</small></span>
+        <span>${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a> `:''}<button class="ghost" data-act="${c.by===me?'unclaim':'leave'}" data-id="${i.id}">${c.by===me?'Unclaim':'Leave group'}</button></span></div>
+        <div class="stat"><select data-st="${i.id}" aria-label="Status">${ST.map((l,k)=>`<option value="${k}" ${k===st?'selected':''}>${l}</option>`).join('')}</select><div class="bar2"><i style="width:${st/5*100}%"></i></div></div>
+        <input class="note" data-note="${i.id}" placeholder="Private note (stays on this device)" value="${esc(localStorage.getItem('note:'+i.id)||'')}"></li>`; }).join('')}</ul>`
+    : `<p class="lead">You haven’t claimed anything yet. Browse the Family tab, or try Gift ideas if you’re stuck.</p>`);
+  const A = $('#app');
+  A.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id)));
+  A.querySelectorAll('[data-st]').forEach(sel=>sel.addEventListener('change', async ()=>{
+    const v = +sel.value; try{ await updateDoc(doc(db,'claims',sel.dataset.st), {status:v}); if (v===5) confetti(); }catch(e){ alert('That didn’t save: ' + e.message); } }));
+  A.querySelectorAll('[data-note]').forEach(inp=>inp.addEventListener('input', ()=>{ try{ localStorage.setItem('note:'+inp.dataset.note, inp.value); }catch{} }));
+  $('#bud')?.addEventListener('change', e=>{ try{ localStorage.setItem('budget', e.target.value); }catch{} render(); });
 }
 
 function renderSurprise(){
@@ -543,6 +678,16 @@ function showPick(){
   el.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, i.person)));
 }
 
+const MISSL = {image:'photo', desc:'description', why:'why', does:'what it does', subs:'substitutes'};
+function moreBlock(i){
+  const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
+  const inner = (i.image?`<img src="${esc(i.image)}" alt="${esc(i.title)}" loading="lazy">`:'') + (i.desc?`<p>${esc(i.desc)}</p>`:'')
+    + sec('Why I want it',i.why) + sec('What it’ll do for me',i.does) + sec('Substitutes',i.subs);
+  const miss = role==='editor' ? Object.keys(MISSL).filter(k=>!i[k]) : [];
+  if (!inner && !miss.length) return '';
+  return `<details class="more"><summary>Details${miss.length?` · ${miss.length} missing`:''}</summary>${inner}${miss.length?`<p class="miss">Still needs: ${miss.map(k=>MISSL[k]).join(', ')}</p>`:''}</details>`;
+}
+
 function card(i, own){
   const c = claims[i.id];
   let claimBtn = '';
@@ -558,10 +703,9 @@ function card(i, own){
   }
   const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
   return `<article class="card ${c && !own && c.by!==me ? 'taken':''}">
-    ${i.image?`<img src="${esc(i.image)}" alt="${esc(i.title)}" loading="lazy">`:''}
     <div class="cb"><h3>${esc(i.title)}</h3>
-      <div class="meta"><span class="tag" data-p="${i.priority||2}">${(LBL[curTheme]||PRI)[i.priority||2]}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}</div>
-      ${i.desc?`<p>${esc(i.desc)}</p>`:''}${sec('Why I want it',i.why)}${sec('What it’ll do for me',i.does)}${sec('Substitutes',i.subs)}
+      <div class="meta"><span class="tag" data-p="${i.priority||2}">${(LBL[curTheme]||PRI)[i.priority||2]}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}${i.group?`<span class="tag grp">Better as a group gift</span>`:''}</div>
+      ${moreBlock(i)}
       <div class="row">${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a>`:''}${claimBtn}
       ${role==='editor'?`<button class="ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="ghost" data-act="del" data-id="${i.id}">Delete</button>`:''}</div>
     </div></article>`;
@@ -572,6 +716,7 @@ async function act(a, id, pid){
     if (a==='claim') await setDoc(doc(db,'claims',id), {by: me});
     if (a==='unclaim'){ const c = claims[id], crew = c?.crew || [];
       crew.length ? await setDoc(doc(db,'claims',id), {by: crew[0], crew: crew.slice(1)}) : await deleteDoc(doc(db,'claims',id)); }
+    if (a==='recv'){ const it = items.find(x=>x.id===id); await updateDoc(doc(db,'items',id), {received: !it.received, updated: Date.now()}); }
     if (a==='join') await updateDoc(doc(db,'claims',id), {crew: arrayUnion(me)});
     if (a==='leave') await updateDoc(doc(db,'claims',id), {crew: arrayRemove(me)});
     if (a==='edit') openItem(items.find(i=>i.id===id), pid);
@@ -585,6 +730,7 @@ function openItem(item, pid){
   $('#itemTitle').textContent = item ? 'Edit item' : 'Add item';
   if (item) for (const k of ['title','link','image','price','priority','desc','why','does','subs','note','photo']) f.elements[k].value = item[k] ?? '';
   f.elements.received.checked = !!item?.received;
+  f.elements.group.checked = !!item?.group;
   itemDlg.showModal();
 }
 
@@ -592,7 +738,7 @@ $('#itemForm').addEventListener('submit', async e=>{
   const f = e.target, data = {person: editing.pid};
   for (const k of ['title','link','image','price','desc','why','does','subs','note','photo']) data[k] = f.elements[k].value.trim();
   data.priority = Number(f.elements.priority.value);
-  data.received = f.elements.received.checked;
+  data.received = f.elements.received.checked; data.group = f.elements.group.checked; data.updated = Date.now();
   try{ editing.id ? await updateDoc(doc(db,'items',editing.id), data) : await addDoc(collection(db,'items'), data); }
   catch(err){ alert('That didn’t save: ' + err.message); }
 });
@@ -625,7 +771,7 @@ $('#impForm').addEventListener('submit', async e=>{
       const link = safeUrl(it.link);
       if (link && items.some(i=>i.person===impFor && i.link===link)) continue;
       await addDoc(collection(db,'items'), {person: impFor, title: String(it.title||'Untitled').slice(0,300), link, image: safeUrl(it.image),
-        price: String(it.price||''), priority: 2, desc:'', why:'', does:'', subs:''});
+        price: String(it.price||''), priority: 2, desc:'', why:'', does:'', subs:'', updated: Date.now()});
       added++;
     }
     $('#impText').value = ''; impDlg.close();
@@ -659,6 +805,7 @@ try {
   });
   onSnapshot(collection(db,'items'), s=>{ items = s.docs.map(d=>({id:d.id, ...d.data()})); render(); }, fail);
   onSnapshot(collection(db,'profiles'), s=>{ profiles = {}; s.forEach(d=>profiles[d.id]=d.data()); render(); }, fail);
+  onSnapshot(doc(db,'site','about'), s=>{ aboutText = s.exists() ? (s.data().text||'') : ''; render(); }, ()=>{});
 } catch (e) { fbError = fbError || e.message; }
 addEventListener('hashchange', ()=>{ F = {q:'',pri:'0',max:'0',free:false}; render(); scrollTo(0,0); });
 render();
