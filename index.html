@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Family Wishlist</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='28' width='48' height='30' rx='4' fill='%23b4532a'/%3E%3Crect x='5' y='20' width='54' height='12' rx='4' fill='%238f3f1f'/%3E%3Crect x='28' y='20' width='8' height='38' fill='%23f3ece0'/%3E%3Cpath d='M32 20C22 4 8 10 16 18c5 4 16 2 16 2zM32 20C42 4 56 10 48 18c-5 4-16 2-16 2z' fill='none' stroke='%23f3ece0' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#b4532a">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Space+Grotesk:wght@500;700&family=Cinzel:wght@700&family=Lora:wght@500&family=Bitter:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3ece0;--card:#fffdf8;--ink:#2b2118;--page-ink:#2b2118;--accent:#b4532a;--font:'Lora',Georgia,serif;--pat:none}
@@ -50,6 +52,16 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;z-index:100;box-shadow:0 4px 14px #0006;font-family:'Fredoka',sans-serif;max-width:90vw;text-align:center;animation:rise .25s}
+@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}}
+.sm{padding:4px 11px!important;font-size:.8rem!important}.row button.ghost.on{background:var(--accent);color:#fff}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  header,footer,.filters,.eb,.row button,.bday{display:none!important}
+  .row .btn{background:none!important;color:#000!important;padding:0;text-decoration:none}.row .btn::after{content:' – ' attr(href);font-size:.72rem;word-break:break-all}
+  .grid{display:block!important}.card{break-inside:avoid;margin-bottom:12px;box-shadow:none!important;background:#fff!important;color:#000!important;border:1px solid #888!important}
+  .card::before,.card::after{display:none!important}.card img{max-height:140px}
+}
 footer{max-width:1100px;margin:24px auto 40px;padding:16px 20px 0;opacity:.75;font-size:.9rem;border-top:1px solid #0002;white-space:pre-wrap}
 .bday{background:var(--accent);color:#fff;text-align:center;padding:12px 16px;border-radius:12px;font-weight:700;font-size:1.2rem;margin:0 0 18px}
 .tl{overflow-x:auto;margin:0 0 22px}.tl>div{position:relative;min-width:880px;height:150px;margin:0 18px}
@@ -228,6 +240,7 @@ h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18p
 <label>Why I want it<textarea name="why" rows="2"></textarea></label>
 <label>What it’ll do for me<textarea name="does" rows="2"></textarea></label>
 <label>Possible substitutes<textarea name="subs" rows="2"></textarea></label>
+<label><input type="checkbox" name="paused" style="width:auto"> Hide for now (editors still see it)</label>
 <label><input type="checkbox" name="group" style="width:auto"> Better as a group gift (expensive)</label>
 <label><input type="checkbox" name="received" style="width:auto"> Received it 🎉 (moves to the Hall of Fame)</label>
 <label>Thank-you note<textarea name="note" rows="2"></textarea></label>
@@ -369,7 +382,7 @@ function bdayLine(){
   return b.n===0 ? `It’s ${b.p.name}’s birthday today` : `Next birthday: ${b.p.name}, ${MON[b.m-1]} ${b.d} (${b.n} day${b.n>1?'s':''} away)`;
 }
 
-let aboutText = '', AD = {who:null};
+let aboutText = '', AD = {who:null}, reacts = {}, stopReacts = null;
 const EMPTY = {
   tech:'No items yet. {n}’s list is still compiling.', pond:'Nothing here yet. {n} is still waiting for a bite.', cartoon:'The feature presentation hasn’t started. Check back soon.',
   garden:'The recipe box is empty for now. Something good is still cooking.', tools:'The pegboard’s bare. Tools on order will show up here.', vet:'No open requests. The chart is clear.',
@@ -433,6 +446,32 @@ function renderAdmin(){
   $('#a-save')?.addEventListener('click', async ()=>{ try{ await setDoc(doc(db,'site','about'), {text:$('#about').value.trim()}); alert('Saved.'); }catch(e){ alert('That didn’t save: ' + e.message); } });
 }
 
+function toast(m){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(()=>t.remove(), 2600); }
+function rxBtns(i, own){
+  if (!role || own || i.received) return '';
+  const r = reacts[i.id] || {}, b = (k,l)=>{ const L = r[k]||[]; return ` <button class="ghost sm ${L.includes(me)?'on':''}" data-act="${k}" data-id="${i.id}">${l}${L.length?' · '+L.length:''}</button>`; };
+  return b('like','Good pick') + b('have','Already has one');
+}
+addEventListener('beforeprint', ()=>document.querySelectorAll('details').forEach(d=>{ d.dataset.was = d.open ? '1' : '0'; d.open = true; }));
+addEventListener('afterprint', ()=>document.querySelectorAll('details').forEach(d=>{ d.open = d.dataset.was === '1'; }));
+let termI = 0, logoN = 0;
+const pick = a => a[Math.random()*a.length|0];
+const EGGS = {
+  '.pond svg': ()=>toast('Quack!'),
+  '.d20': ()=>{ const r = 1+(Math.random()*20|0); toast(r===20 ? 'Natural 20! Critical success.' : r===1 ? 'Natural 1. The cat knocked it off the table.' : `You rolled a ${r}.`); if (r===20) confetti(); },
+  '.hotdog': ()=>{ toast('Hot dog!'); confetti(); },
+  '.dogtag': ()=>toast(pick(['Woof!','Who’s a good human?','Treats detected.'])),
+  '.bear': ()=>toast(pick(['Fun fact: polar bear skin is actually black.','Fun fact: polar bears are strong swimmers.','Brr.'])),
+  '.target': ()=>toast('Bullseye.'),
+  '.graph': ()=>toast('π = 3.14159265358979…'),
+  '.pawart': ()=>toast('Heartbeat: 72 bpm. Healthy human.'),
+  '.bloom': ()=>toast('Looking good, Sadie.'.replace('Sadie','chef')),
+  '.term': ()=>{ const P = ['sudo make me a sandwich\nPermission denied.','sudo apt install more-ram\nE: Unable to locate more-ram. Try the wishlist.','rm -rf boredom\nDone.'];
+    document.querySelector('.term .cur')?.insertAdjacentText('beforebegin', P[termI++ % P.length] + '\n$ '); }
+};
+$('#app').addEventListener('click', e=>{ for (const sel in EGGS) if (e.target.closest(sel)){ EGGS[sel](); break; } });
+document.querySelector('header a').addEventListener('click', ()=>{ if (++logoN === 5){ logoN = 0; toast('You found the secret page. There isn’t one. Nice clicking, though.'); confetti(); } });
+
 function render(){
   renderAuth();
   const h = location.hash.slice(1);
@@ -462,7 +501,7 @@ let FS = 'bday';
 function renderFamily(){
   setVars(null);
   const now = Date.now();
-  const rows = PEOPLE.map(p=>{ const [m,d] = p.bday.split('-').map(Number), all = items.filter(x=>x.person===p.id && !x.received);
+  const rows = PEOPLE.map(p=>{ const [m,d] = p.bday.split('-').map(Number), all = items.filter(x=>x.person===p.id && !x.received && !x.paused);
     return {p, m, d, n:daysUntil(m,d), c:all.length, fresh:all.filter(x=>now-(x.updated||0) < 7*864e5).length}; })
     .sort((a,b)=> FS==='name' ? a.p.name.localeCompare(b.p.name) : a.n-b.n);
   $('#app').innerHTML = `<p class="kicker">${bdayLine()}</p><h1 class="pg">The family</h1>${timeline()}
@@ -585,12 +624,13 @@ function renderPerson(p){
       <label>Priority<select id="fp">${opt(PRI_O,F.pri)}</select></label>
       <label>Price<select id="fm">${opt(MAX_O,F.max)}</select></label>
       ${role&&!own?`<label class="chk"><input type="checkbox" id="ff" ${F.free?'checked':''}> Unclaimed only</label>`:''}
-    </div><div id="plist"></div>`;
+    <button class="ghost" id="prt">Print list</button></div><div id="plist"></div>`;
   drawList(p, own);
   $('#add')?.addEventListener('click', ()=>openItem(null, p.id));
   $('#qab')?.addEventListener('click', ()=>quickAdd(p.id, $('#qa')));
   $('#imp')?.addEventListener('click', ()=>{ impFor = p.id; $('#impErr').textContent=''; impDlg.showModal(); });
   $('#prof')?.addEventListener('click', ()=>openProfile(p.id));
+  $('#prt').addEventListener('click', ()=>print());
   $('#fq').addEventListener('input', e=>{ F.q = e.target.value; drawList(p, own); });
   $('#fp').addEventListener('change', e=>{ F.pri = e.target.value; drawList(p, own); });
   $('#fm').addEventListener('change', e=>{ F.max = e.target.value; drawList(p, own); });
@@ -599,7 +639,7 @@ function renderPerson(p){
 
 function drawList(p, own){
   const k = F.q.toLowerCase(), all = items.filter(i=>i.person===p.id);
-  const list = all.filter(i=>!i.received && (!k || (i.title+' '+(i.desc||'')).toLowerCase().includes(k))
+  const list = all.filter(i=>!i.received && (!i.paused || role==='editor') && (!k || (i.title+' '+(i.desc||'')).toLowerCase().includes(k))
     && (F.pri==='0' || String(i.priority||2)===F.pri) && fits(i, +F.max) && (!F.free || !claims[i.id]))
     .sort((a,b)=>(a.priority||2)-(b.priority||2));
   const got = all.filter(i=>i.received);
@@ -659,7 +699,7 @@ function renderSurprise(){
   $('#go').addEventListener('click', ()=>{
     S.who = $('#sw').value; S.max = $('#sm').value; S.pri = $('#sp').value; S.free = $('#sf') ? $('#sf').checked : false;
     const target = S.who==='next' ? nextBday().p.id : S.who;
-    let pool = items.filter(i=>!i.received && (target==='any' ? PEOPLE.find(x=>x.id===i.person)?.name !== me : i.person===target)
+    let pool = items.filter(i=>!i.received && !i.paused && (target==='any' ? PEOPLE.find(x=>x.id===i.person)?.name !== me : i.person===target)
       && fits(i, +S.max) && (S.pri==='0' || (i.priority||2) <= +S.pri) && (!S.free || !claims[i.id]));
     if (pool.length > 1) pool = pool.filter(i=>i.id !== S.pick);
     S.none = !pool.length; S.pick = pool.length ? pool[Math.floor(Math.random()*pool.length)].id : null;
@@ -704,9 +744,9 @@ function card(i, own){
   const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
   return `<article class="card ${c && !own && c.by!==me ? 'taken':''}">
     <div class="cb"><h3>${esc(i.title)}</h3>
-      <div class="meta"><span class="tag" data-p="${i.priority||2}">${(LBL[curTheme]||PRI)[i.priority||2]}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}${i.group?`<span class="tag grp">Better as a group gift</span>`:''}</div>
+      <div class="meta"><span class="tag" data-p="${i.priority||2}">${(LBL[curTheme]||PRI)[i.priority||2]}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}${i.paused?'<span class="tag grp">Hidden for now</span>':''}${i.group?`<span class="tag grp">Better as a group gift</span>`:''}</div>
       ${moreBlock(i)}
-      <div class="row">${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a>`:''}${claimBtn}
+      <div class="row">${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a>`:''}${claimBtn}${rxBtns(i,own)}
       ${role==='editor'?`<button class="ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="ghost" data-act="del" data-id="${i.id}">Delete</button>`:''}</div>
     </div></article>`;
 }
@@ -717,6 +757,7 @@ async function act(a, id, pid){
     if (a==='unclaim'){ const c = claims[id], crew = c?.crew || [];
       crew.length ? await setDoc(doc(db,'claims',id), {by: crew[0], crew: crew.slice(1)}) : await deleteDoc(doc(db,'claims',id)); }
     if (a==='recv'){ const it = items.find(x=>x.id===id); await updateDoc(doc(db,'items',id), {received: !it.received, updated: Date.now()}); }
+    if (a==='like' || a==='have'){ const L = reacts[id]?.[a] || []; await setDoc(doc(db,'reactions',id), {[a]: L.includes(me) ? arrayRemove(me) : arrayUnion(me)}, {merge:true}); }
     if (a==='join') await updateDoc(doc(db,'claims',id), {crew: arrayUnion(me)});
     if (a==='leave') await updateDoc(doc(db,'claims',id), {crew: arrayRemove(me)});
     if (a==='edit') openItem(items.find(i=>i.id===id), pid);
@@ -730,7 +771,7 @@ function openItem(item, pid){
   $('#itemTitle').textContent = item ? 'Edit item' : 'Add item';
   if (item) for (const k of ['title','link','image','price','priority','desc','why','does','subs','note','photo']) f.elements[k].value = item[k] ?? '';
   f.elements.received.checked = !!item?.received;
-  f.elements.group.checked = !!item?.group;
+  f.elements.group.checked = !!item?.group; f.elements.paused.checked = !!item?.paused;
   itemDlg.showModal();
 }
 
@@ -738,7 +779,7 @@ $('#itemForm').addEventListener('submit', async e=>{
   const f = e.target, data = {person: editing.pid};
   for (const k of ['title','link','image','price','desc','why','does','subs','note','photo']) data[k] = f.elements[k].value.trim();
   data.priority = Number(f.elements.priority.value);
-  data.received = f.elements.received.checked; data.group = f.elements.group.checked; data.updated = Date.now();
+  data.received = f.elements.received.checked; data.group = f.elements.group.checked; data.paused = f.elements.paused.checked; data.updated = Date.now();
   try{ editing.id ? await updateDoc(doc(db,'items',editing.id), data) : await addDoc(collection(db,'items'), data); }
   catch(err){ alert('That didn’t save: ' + err.message); }
 });
@@ -799,8 +840,9 @@ const fail = e => { fbError = e.message; render(); };
 try {
   onAuthStateChanged(auth, u=>{
     role = !u ? null : u.email===EDITOR_EMAIL ? 'editor' : 'family';
-    stopClaims?.(); stopClaims = null; claims = {};
+    stopClaims?.(); stopReacts?.(); stopClaims = stopReacts = null; claims = {}; reacts = {};
     if (u) stopClaims = onSnapshot(collection(db,'claims'), s=>{ claims = {}; s.forEach(d=>claims[d.id]=d.data()); render(); }, fail);
+    if (u) stopReacts = onSnapshot(collection(db,'reactions'), s=>{ reacts = {}; s.forEach(d=>reacts[d.id]=d.data()); render(); }, ()=>{});
     render();
   });
   onSnapshot(collection(db,'items'), s=>{ items = s.docs.map(d=>({id:d.id, ...d.data()})); render(); }, fail);
