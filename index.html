@@ -52,6 +52,11 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 details.got{margin-top:32px}
 details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
 #bm{cursor:grab}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.stile{background:var(--card);color:var(--ink);border-radius:12px;padding:16px 18px}
+.stile .big2{font-family:'Bitter',serif;font-size:2.1rem;font-weight:700;line-height:1.1;color:var(--accent);margin-bottom:2px}
+.stile small{display:block;opacity:.75;margin-top:4px;line-height:1.4}
+#tourDlg h2{margin:4px 0 8px}#tourDlg p{line-height:1.55}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;z-index:100;box-shadow:0 4px 14px #0006;font-family:'Fredoka',sans-serif;max-width:90vw;text-align:center;animation:rise .25s}
 @keyframes rise{from{opacity:0;transform:translate(-50%,10px)}}
 .sm{padding:4px 11px!important;font-size:.8rem!important}.row button.ghost.on{background:var(--accent);color:#fff}
@@ -217,9 +222,10 @@ h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18p
 </style>
 </head>
 <body>
-<header><a href="#">Family Wishlist</a><nav><a href="#family">Family</a><a href="#surprise">Gift ideas</a><a href="#claims">My claims</a><a href="#hall">Hall of Fame</a><a href="#admin" id="adm" hidden>Admin</a><span id="auth"></span></nav></header>
+<header><a href="#">Family Wishlist</a><nav><a href="#family">Family</a><a href="#surprise">Gift ideas</a><a href="#claims">My claims</a><a href="#stats">Stats</a><a href="#hall">Hall of Fame</a><a href="#admin" id="adm" hidden>Admin</a><span id="auth"></span></nav></header>
 <main id="app"></main>
-<footer id="foot"></footer>
+<footer><span id="foot"></span><br><a href="#" id="tourLink">Take the tour</a></footer>
+<dialog id="tourDlg" class="tour"></dialog>
 
 <dialog id="unlockDlg"><form method="dialog" id="unlockForm">
 <h2>Unlock claiming</h2>
@@ -426,7 +432,7 @@ function renderAdmin(){
   setVars(null);
   if (role !== 'editor'){ $('#app').innerHTML = '<h1 class="pg">Admin</h1><p class="lead">This page is for editors. Enter the editor passcode (top right) to use it.</p>'; return; }
   const p = PEOPLE.find(x=>x.id===AD.who), list = p ? items.filter(i=>i.person===p.id) : [];
-  $('#app').innerHTML = `<div class="adm"><h1 class="pg">Admin</h1>
+  $('#app').innerHTML = `<div class="adm"><h1 class="pg">Admin</h1><p><button class="ghost" id="a-tour">Take the editor tour</button></p>
     <h2>1. Whose list?</h2><div class="pills">${PEOPLE.map(x=>`<button class="${x.id===AD.who?'':'ghost'}" data-who="${x.id}">${esc(x.name)}</button>`).join('')}</div>
     ${p ? `<h2>2. What would you like to do for ${esc(p.name)}?</h2>
       <p><button id="a-add">Add an item</button> <button id="a-imp" class="ghost">Import from Amazon</button> <button id="a-info" class="ghost">Edit sizes and allergies</button> <a class="btn" href="#${p.id}">View their page</a></p>
@@ -439,6 +445,7 @@ function renderAdmin(){
   const A = $('#app');
   A.querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click', ()=>{ AD.who = b.dataset.who; render(); }));
   A.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, AD.who)));
+  $('#a-tour')?.addEventListener('click', ()=>startTour('editor'));
   $('#a-add')?.addEventListener('click', ()=>openItem(null, AD.who));
   $('#a-imp')?.addEventListener('click', ()=>{ impFor = AD.who; $('#impErr').textContent=''; impDlg.showModal(); });
   $('#a-info')?.addEventListener('click', ()=>openProfile(AD.who));
@@ -473,11 +480,81 @@ const EGGS = {
 $('#app').addEventListener('click', e=>{ for (const sel in EGGS) if (e.target.closest(sel)){ EGGS[sel](); break; } });
 document.querySelector('header a').addEventListener('click', ()=>{ if (++logoN === 5){ logoN = 0; toast('You found the secret page. There isn’t one. Nice clicking, though.'); confetti(); } });
 
+const TOURS = {
+  family: [
+    ['Welcome', 'This is our family’s shared wishlist. Everyone’s gift ideas live here, along with sizes and favorites, so nobody has to guess. This quick tour takes about a minute.'],
+    ['Find a list', 'Open the Family tab and tap a name. Each card shows the item, its priority, and its price. Tap Details to see the photo, why they want it, and backup options.'],
+    ['Unlock to claim', 'Tap Unlock claiming at the top, enter the family passcode, and pick your name. This device will remember you, so you won’t have to do it every time.'],
+    ['Claim a gift', 'Tap “I’ll get this” so nobody doubles up. For a big gift, others can tap “I’m in too” and split it. “Good pick” and “Already has one” are quick notes for everyone else. The person a list belongs to can’t see who claimed what.'],
+    ['Track your gifts', 'My claims shows everything you’ve signed up for. Mark each one as bought, shipped, arrived, wrapped, or gifted, set a budget, and keep private notes that stay on this device.'],
+    ['Stuck on what to buy?', 'Gift ideas picks something from a list based on who it’s for and what you want to spend. Hit “Show me another” until something feels right.'],
+    ['That’s it', 'You can take this tour again any time with “Take the tour” at the bottom of any page.']
+  ],
+  editor: [
+    ['Editor tools', 'You have editor access, so you can add and change lists. The Admin tab is the easiest place to start.'],
+    ['Admin in three steps', 'Pick a name, pick what you want to do, then work on their items. Edit, mark received, and delete are all right there.'],
+    ['Add items fast', 'Paste a product link into Quick add and the card gets started for you. Then fill in the price and the details. Each card shows how many details are still missing.'],
+    ['Import from Amazon', 'Import from Amazon pulls in a whole wishlist at once with the bookmark button. Scroll to the bottom of the Amazon list first so every item loads.'],
+    ['Good to know', 'Edit sizes and allergies adds sizes, favorites, things not to buy, and allergies. It’s worth filling these in for everyone, especially allergies.'],
+    ['Received gifts', 'When someone gets a gift, mark it received. It moves to the Hall of Fame, where it can have a thank-you note and a photo.']
+  ]
+};
+function startTour(kind){
+  const S = TOURS[kind], dlg = $('#tourDlg'); let i = 0;
+  if (dlg.open) return;
+  dlg.onclose = ()=>{ try{ localStorage.setItem('tour_'+kind, '1'); }catch{} };
+  const draw = ()=>{
+    dlg.innerHTML = `<p class="kicker">${kind==='editor'?'Editor tour':'Quick tour'} · ${i+1} of ${S.length}</p><h2>${S[i][0]}</h2><p>${S[i][1]}</p>
+      <p>${i?'<button type="button" class="ghost" id="tb">Back</button> ':''}<button type="button" id="tn">${i===S.length-1?'Done':'Next'}</button> ${i<S.length-1?'<button type="button" class="ghost" id="ts">Skip</button>':''}</p>`;
+    $('#tb')?.addEventListener('click', ()=>{ i--; draw(); });
+    $('#tn').addEventListener('click', ()=>{ if (i===S.length-1) dlg.close(); else { i++; draw(); } });
+    $('#ts')?.addEventListener('click', ()=>dlg.close());
+  };
+  draw(); dlg.showModal();
+}
+function renderStats(){
+  setVars(null);
+  const live = items.filter(i=>!i.received && !i.paused);
+  if (!live.length){ $('#app').innerHTML = '<h1 class="pg">Family stats</h1><p class="lead">Stats show up once the lists have some items on them.</p>'; return; }
+  const by = {}; live.forEach(i=>(by[i.person] = by[i.person]||[]).push(i));
+  const best = fn => PEOPLE.map(p=>({p, v:fn(by[p.id]||[])})).sort((a,b)=>b.v-a.v)[0];
+  const nm = id => PEOPLE.find(x=>x.id===id)?.name || '';
+  const money = v => '$' + Math.round(v).toLocaleString();
+  const tile = (big, label, sub='') => `<div class="stile"><div class="big2">${big}</div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const priced = live.filter(i=>num(i.price)>0).sort((a,b)=>num(b.price)-num(a.price)), t = [];
+  t.push(tile(live.length, 'wishes on the lists', `${PEOPLE.filter(p=>by[p.id]).length} of ${PEOPLE.length} people have started`));
+  const L = best(l=>l.length); t.push(tile(L.v, 'longest list', esc(L.p.name)));
+  const M = best(l=>l.filter(i=>(i.priority||2)===1).length); if (M.v) t.push(tile(M.v, 'most must-haves', esc(M.p.name)));
+  if (priced.length){ const a = priced[0], c = priced[priced.length-1];
+    t.push(tile(money(num(a.price)), 'priciest wish', `${esc(a.title)} · ${esc(nm(a.person))}`));
+    t.push(tile(money(num(c.price)), 'smallest wish', `${esc(c.title)} · ${esc(nm(c.person))}`));
+    t.push(tile(money(priced.reduce((x,i)=>x+num(i.price),0)/priced.length), 'average wish', 'across priced items'));
+    const D = best(l=>l.reduce((x,i)=>x+num(i.price),0)); t.push(tile(money(D.v), 'biggest dreamer', `${esc(D.p.name)}, total list value`)); }
+  const C = best(l=>l.length ? l.filter(i=>i.desc&&i.why&&i.does&&i.subs&&i.image).length/l.length : 0);
+  if (C.v) t.push(tile(Math.round(C.v*100)+'%', 'most complete list', esc(C.p.name)));
+  const hosts = {}; live.forEach(i=>{ try{ const h = new URL(i.link).hostname.replace('www.',''); hosts[h] = (hosts[h]||0)+1; }catch{} });
+  const store = Object.entries(hosts).sort((a,b)=>b[1]-a[1])[0]; if (store) t.push(tile(store[1], 'most popular store', esc(store[0])));
+  if (role){ const cl = live.filter(i=>claims[i.id]);
+    t.push(tile(Math.round(cl.length/live.length*100)+'%', 'of wishes claimed', `${cl.length} of ${live.length}`));
+    const g = cl.filter(i=>(claims[i.id].crew||[]).length).length; if (g) t.push(tile(g, 'group gifts in progress'));
+    const sc = [0,0,0,0,0,0]; cl.forEach(i=>sc[claims[i.id].status||0]++);
+    t.push(tile(sc[5], 'gifts delivered', `${sc[4]} wrapped · ${sc[3]} arrived · ${sc[2]} shipped · ${sc[1]} bought`)); }
+  const got = items.filter(i=>i.received).length; if (got) t.push(tile(got, 'gifts in the Hall of Fame'));
+  const b = nextBday(); t.push(tile(b.n===0?'Today':b.n, b.n===0?'birthday':'days to the next birthday', `${esc(b.p.name)}, ${MON[b.m-1]} ${b.d}`));
+  const now = new Date(); now.setHours(0,0,0,0);
+  t.push(tile(PEOPLE.filter(p=>{ const [m,d] = p.bday.split('-').map(Number); return new Date(now.getFullYear(), m-1, d) > now; }).length, 'more birthdays this year'));
+  const bd = {}; PEOPLE.forEach(p=>(bd[p.bday] = bd[p.bday]||[]).push(p.name)); const sh = Object.entries(bd).filter(e=>e[1].length>1);
+  if (sh.length) t.push(tile(sh.length, 'shared birthday'+(sh.length>1?'s':''), sh.map(([k,v])=>`${MON[+k.slice(0,2)-1]} ${+k.slice(3)}: ${esc(v.join(' and '))}`).join('<br>')));
+  $('#app').innerHTML = `<h1 class="pg">Family stats</h1><p class="lead">Everything here is worked out from the lists as they are right now. Nothing on this page shows who claimed what.</p>
+    ${role ? '' : '<p class="small">Unlock with the family passcode to see claim progress too.</p>'}<div class="statgrid">${t.join('')}</div>`;
+}
+
 function render(){
   renderAuth();
   const h = location.hash.slice(1);
   if (h === 'family') return renderFamily();
   if (h === 'claims') return renderClaims();
+  if (h === 'stats') return renderStats();
   if (h === 'admin') return renderAdmin();
   if (h === 'surprise') return renderSurprise();
   if (h === 'hall') return renderHall();
@@ -841,6 +918,7 @@ const fail = e => { fbError = e.message; render(); };
 try {
   onAuthStateChanged(auth, u=>{
     role = !u ? null : u.email===EDITOR_EMAIL ? 'editor' : 'family';
+    if (role === 'editor') setTimeout(()=>{ try{ if (!localStorage.getItem('tour_editor') && !$('#tourDlg').open && !$('#unlockDlg').open) startTour('editor'); }catch{} }, 700);
     stopClaims?.(); stopReacts?.(); stopClaims = stopReacts = null; claims = {}; reacts = {};
     if (u) stopClaims = onSnapshot(collection(db,'claims'), s=>{ claims = {}; s.forEach(d=>claims[d.id]=d.data()); render(); }, fail);
     if (u) stopReacts = onSnapshot(collection(db,'reactions'), s=>{ reacts = {}; s.forEach(d=>reacts[d.id]=d.data()); render(); }, ()=>{});
@@ -851,6 +929,8 @@ try {
   onSnapshot(doc(db,'site','about'), s=>{ aboutText = s.exists() ? (s.data().text||'') : ''; render(); }, ()=>{});
 } catch (e) { fbError = fbError || e.message; }
 addEventListener('hashchange', ()=>{ F = {q:'',pri:'0',max:'0',free:false}; render(); scrollTo(0,0); });
+$('#tourLink').addEventListener('click', e=>{ e.preventDefault(); startTour('family'); });
+setTimeout(()=>{ try{ if (!localStorage.getItem('tour_family')) startTour('family'); }catch{} }, 900);
 render();
 </script>
 </body>
