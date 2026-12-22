@@ -1,956 +1,952 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airsoft Flip Tracker</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6f4f'/%3E%3Cg fill='none' stroke='white' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='15'/%3E%3Cpath d='M32 6v14M32 44v14M6 32h14M44 32h14'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4' fill='white'/%3E%3C/svg%3E">
+<title>The Family Wishlist</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='28' width='48' height='30' rx='4' fill='%23b4532a'/%3E%3Crect x='5' y='20' width='54' height='12' rx='4' fill='%238f3f1f'/%3E%3Crect x='28' y='20' width='8' height='38' fill='%23f3ece0'/%3E%3Cpath d='M32 20C22 4 8 10 16 18c5 4 16 2 16 2zM32 20C42 4 56 10 48 18c-5 4-16 2-16 2z' fill='none' stroke='%23f3ece0' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#b4532a">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Space+Grotesk:wght@500;700&family=Cinzel:wght@700&family=Lora:wght@500&family=Bitter:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f5f6f4; --panel:#ffffff; --ink:#1d2320; --muted:#68726c; --line:#dde2de;
-  --accent:#2f6f4f; --accent-ink:#ffffff; --pos:#1f7a45; --neg:#b3382c; --warn:#a86a00; --warnbg:#fff3d6;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#141816; --panel:#1d2320; --ink:#e8ede9; --muted:#97a39b; --line:#2e3631;
-    --accent:#58b985; --accent-ink:#0e1411; --pos:#5ccf8a; --neg:#ef7a6c; --warn:#e8b04a; --warnbg:#3a2f14; color-scheme: dark; }
-}
+:root{--bg:#f3ece0;--card:#fffdf8;--ink:#2b2118;--page-ink:#2b2118;--accent:#b4532a;--font:'Lora',Georgia,serif;--pat:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 16px;position:sticky;top:0;z-index:5}
-header .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-h1{font-size:18px;margin:0}
-#status{font-size:13px;color:var(--muted)}
-#status.err{color:var(--neg)} #status.warn{color:var(--warn)}
-nav{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-nav button{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
-nav button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-main{max-width:1050px;margin:0 auto;padding:16px}
-h2{font-size:17px;margin:0 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
-.stat .l{font-size:13px;color:var(--muted)} .stat .v{font-size:22px;font-weight:650;margin-top:2px}
-.stat .s{font-size:12px;color:var(--muted)}
-.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--muted);font-weight:600}
-td.n,th.n{text-align:right;white-space:nowrap}
-.tablewrap{overflow-x:auto}
-button,.btn{font:inherit;cursor:pointer}
-.btn,button.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:7px 14px}
-button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 12px}
-button.small{padding:3px 8px;font-size:13px}
-button.danger{color:var(--neg)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
-.toolbar input,.toolbar select{width:auto}
-label{display:block;margin-bottom:10px;font-size:13px;color:var(--muted)}
-label input,label select,label textarea{margin-top:3px;color:var(--ink);font-size:15px}
-label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-bottom:4px}
-label.chk input{width:auto;margin:0}
-fieldset{border:1px solid var(--line);border-radius:6px;margin:0 0 12px;padding:8px 10px}
-legend{font-size:13px;color:var(--muted);padding:0 4px}
-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(520px,94vw);padding:18px;max-height:92vh}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.inrow{display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:6px}
-.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;border:1px solid var(--line)}
-.tag.stale{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
-.preview{background:var(--bg);border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:14px}
-img.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;display:block}
-img.thumb.big{width:120px;height:120px;cursor:default;margin-bottom:6px}
-svg text{fill:var(--muted);font-size:11px} svg .bpos{fill:var(--pos)} svg .bneg{fill:var(--neg)} svg line{stroke:var(--line)}
-.empty{padding:18px;text-align:center;color:var(--muted)}
-.sm{font-size:12px}
-body.ro .editonly{display:none !important}
-button:disabled{opacity:.4;cursor:default}
-td.n.wrap{white-space:normal;min-width:150px}
-.acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:230px;margin-left:auto}
-.note{font-size:12px;font-style:italic;color:var(--muted);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inrow.cat{grid-template-columns:1fr 130px 100px auto}
-@media(max-width:560px){.inrow.cat{grid-template-columns:1fr 1fr auto}.inrow.cat input[name=inName]{grid-column:1/-1}}
+body{margin:0;font-family:var(--font);background:var(--pat),var(--bg);color:var(--page-ink);min-height:100vh;transition:background-color .4s}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px;max-width:1100px;margin:auto}
+header a{color:inherit;text-decoration:none;font-weight:600;font-size:1.2rem}
+main{max-width:1100px;margin:auto;padding:0 16px 48px}
+button,.btn{font:inherit;border:0;border-radius:999px;padding:8px 16px;background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;font-size:.95rem}
+button.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{text-align:center;padding:28px 0 36px}
+.hero .big{font-size:clamp(3.5rem,12vw,7rem);font-weight:600;line-height:1;color:var(--accent)}
+.hero p{margin:6px 0 0;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.person{display:block;border-radius:20px;padding:20px;text-decoration:none;color:var(--t-ink);background:var(--t-bg);font-family:var(--t-font);border-bottom:6px solid var(--t-acc)}
+.person .e{font-size:2.2rem}
+.person h2{margin:6px 0 2px;font-size:1.4rem}
+.person small{opacity:.8}
+.phead{text-align:center;padding:12px 0 28px}
+.phead .e{font-size:3rem}
+.phead h1{margin:4px 0;font-size:clamp(2rem,6vw,3rem)}
+.verse{font-style:italic;opacity:.85;max-width:40ch;margin:8px auto 0}
+.card{background:var(--card);color:var(--ink);border-radius:var(--r,14px);border:var(--bd,1px solid #0002);box-shadow:var(--sh,0 1px 3px #0002);overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:190px;object-fit:contain;background:#fff;padding:8px}
+.cb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb h3{margin:0;font-size:1.15rem}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:.8rem;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff}
+.price{font-weight:600}
+.cb p{margin:0;font-size:.95rem;line-height:1.45}
+.cb b{color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.row button.ghost{color:var(--ink)}
+.taken{opacity:.55}
+.empty{text-align:center;padding:40px;opacity:.85}
+dialog{border:0;border-radius:18px;max-width:480px;width:92%;font-family:'Fredoka',sans-serif;color:#1c2541}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:.9rem;font-weight:600}
+dialog input,dialog textarea,dialog select{width:100%;margin:4px 0 12px}
+dialog button.ghost{color:#1c2541}
+.err{color:#b00020}
+nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+details.got{margin-top:32px}
+details.got summary{cursor:pointer;font-size:1.15rem;font-weight:600;margin-bottom:14px}
+#bm{cursor:grab}
+:root{--cr:10px;--ctl-bg:#fff;--ctl-ink:#222}
+main{--ctl-bg:var(--card);--ctl-ink:var(--ink)}
+select,textarea,input:not([type=checkbox]):not([type=radio]){font:inherit;color:var(--ctl-ink);background-color:var(--ctl-bg);border:2px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:var(--cr);padding:8px 12px;transition:border-color .15s,box-shadow .15s}
+select:hover,textarea:hover,input:not([type=checkbox]):hover{border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+select:focus,textarea:focus,input:not([type=checkbox]):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+option{background:var(--ctl-bg);color:var(--ctl-ink)}
+input[type=search]{appearance:none;-webkit-appearance:none}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;margin:0;vertical-align:middle;border:2px solid var(--accent);border-radius:calc(var(--cr)/2.2);background:var(--ctl-bg) center/14px no-repeat;cursor:pointer;transition:background-color .12s,transform .12s}
+input[type=checkbox]:checked{background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+input[type=checkbox]:active{transform:scale(.9)}
+input[type=checkbox]:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:2px}
+dialog input[type=checkbox]{width:22px;margin:0 8px 0 0}
+::placeholder{color:color-mix(in srgb,var(--ctl-ink) 50%,transparent)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.stile{background:var(--card);color:var(--ink);border-radius:12px;padding:16px 18px}
+.stile .big2{font-family:'Bitter',serif;font-size:2.1rem;font-weight:700;line-height:1.1;color:var(--accent);margin-bottom:2px}
+.stile small{display:block;opacity:.75;margin-top:4px;line-height:1.4}
+#tourDlg h2{margin:4px 0 8px}#tourDlg p{line-height:1.55}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;z-index:100;box-shadow:0 4px 14px #0006;font-family:'Fredoka',sans-serif;max-width:90vw;text-align:center;animation:rise .25s}
+@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}}
+.sm{padding:4px 11px!important;font-size:.8rem!important}.row button.ghost.on{background:var(--accent);color:#fff}
+@media print{
+  body{background:#fff!important;color:#000!important}
+  header,footer,.filters,.eb,.row button,.bday{display:none!important}
+  .row .btn{background:none!important;color:#000!important;padding:0;text-decoration:none}.row .btn::after{content:' – ' attr(href);font-size:.72rem;word-break:break-all}
+  .grid{display:block!important}.card{break-inside:avoid;margin-bottom:12px;box-shadow:none!important;background:#fff!important;color:#000!important;border:1px solid #888!important}
+  .card::before,.card::after{display:none!important}.card img{max-height:140px}
+}
+footer{max-width:1100px;margin:24px auto 40px;padding:16px 20px 0;opacity:.75;font-size:.9rem;border-top:1px solid #0002;white-space:pre-wrap}
+.bday{background:var(--accent);color:#fff;text-align:center;padding:12px 16px;border-radius:12px;font-weight:700;font-size:1.2rem;margin:0 0 18px}
+.tl{overflow-x:auto;margin:0 0 22px}.tl>div{position:relative;min-width:880px;height:150px;margin:0 18px}
+.tl .axis{position:absolute;left:0;right:0;bottom:34px;height:2px;background:currentColor;opacity:.35}
+.tl .tick{position:absolute;bottom:28px;width:1px;height:14px;background:currentColor;opacity:.4}
+.tl .mo{position:absolute;bottom:8px;font-size:.75rem;opacity:.75;transform:translateX(-50%)}
+.tl .dot{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;transform:translateX(-50%);box-shadow:0 0 0 3px var(--bg)}
+.adm h2{font-size:1.1rem;margin:26px 0 10px}.adm textarea{width:100%}
+.pills button{margin:0 6px 8px 0}
+.admrow{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--card);color:var(--ink);padding:10px 14px;border-radius:10px;margin-bottom:8px}
+details.more{margin:2px 0}details.more summary,.know summary{cursor:pointer;font-weight:600}
+details.more summary{color:var(--accent);font-size:.92rem;padding:4px 0}
+details.more[open] summary{margin-bottom:6px}details.more img{margin-bottom:8px;border-radius:8px}
+.miss{font-size:.85rem;opacity:.75;font-style:italic}
+.tag.grp{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+.know summary{font-size:1.05rem}.know[open] summary{margin-bottom:10px}
+.eb input{width:min(340px,70vw)}
+.sortbar{margin:0 0 16px}.sortbar button{margin-right:6px}
+.fam{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.fam a{display:flex;gap:14px;align-items:center;padding:12px 16px;background:var(--card);color:var(--ink);border-radius:10px;border-left:8px solid var(--c);text-decoration:none;transition:border-left-width .15s,background .15s}
+.fam a:hover,.fam a:focus-visible{border-left-width:14px;background:color-mix(in srgb,var(--c) 9%,var(--card))}
+.mono2{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:var(--tc);display:grid;place-items:center;font-weight:700;font-size:1.25rem}
+.fam b{font-size:1.12rem}.fam small{display:block;opacity:.75}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{font-size:.75rem;padding:2px 10px;border-radius:999px;background:#0000000d;border:1px solid #0002}
+.chip.hot{background:var(--c);color:var(--tc);border-color:transparent}
+.panel{background:var(--card);color:var(--ink);padding:14px 18px;border-radius:12px;margin-bottom:16px}
+.panel input{width:8em}
+.panel .small{margin:12px 0 4px}
+.claimlist li.cl{display:block}
+.top2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.stat{display:flex;gap:12px;align-items:center;margin-top:10px}.stat select{padding:6px 34px 6px 10px}
+.bar2{flex:1;height:10px;background:#0002;border-radius:99px;overflow:hidden;margin:6px 0}
+.bar2 i{display:block;height:100%;background:var(--accent);transition:width .3s}.bar2.over i{background:#c0392b}
+.note{width:100%;margin-top:8px}
+/* Mitchell: mission brief */
+.brief{max-width:720px;margin:8px auto 36px;background:#ece6d2;color:#22251c;border:3px dashed #3b4030;box-shadow:0 0 0 6px #22251c,0 0 0 8px #a8752a99}
+.brief .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#22251c;color:#ece6d2;padding:8px 18px;letter-spacing:.2em;text-transform:uppercase;font-size:.74rem}
+.brief .main{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;padding:22px 26px}
+.brief h1{margin:0 0 10px;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(1.5rem,5vw,2.3rem)}
+.brief dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}.brief dt{font-weight:700;color:#a8752a;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em}.brief dd{margin:0;border-bottom:1px dashed #3b403077}
+.brief .verse{text-align:left;margin:12px 0 0}.target{width:130px;flex:none}
+body[data-theme=tactical] .cb h3{text-transform:uppercase;letter-spacing:.04em}
+body[data-theme=tactical] .tag{background:#22251c;color:#ece6d2;border-radius:0;letter-spacing:.1em;text-transform:uppercase;font-size:.7rem}
+/* Alex: pegboard workshop */
+.bench{max-width:720px;margin:8px auto 34px;border:4px solid #1f2428;border-radius:4px;overflow:hidden;background:#f4f5f6;color:#1f2428;box-shadow:6px 6px 0 #0005}
+.bench svg{display:block;width:100%;height:auto}
+.bench .cap{padding:16px 24px 20px;border-top:12px solid #000;border-image:repeating-linear-gradient(45deg,#f2b705 0 14px,#1f2428 14px 28px) 12 0 0 0}
+.bench h1{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.4rem);text-transform:uppercase}.bench p{margin:3px 0}.bench .verse{text-align:left}
+body[data-theme=tools] .card{border-left:10px solid var(--accent)}
+body[data-theme=tools] .tag{background:#f2b705;color:#111;border-radius:2px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.72rem}
+/* Stephen: pond */
+.pond{max-width:720px;margin:8px auto 34px;border:3px solid #123a44;border-radius:24px;overflow:hidden;background:#fffdf5;box-shadow:0 6px 0 #5aa7b8;color:#123a44}
+.pond svg{display:block;width:100%;height:auto}.pond .cap{padding:14px 24px 18px}.pond h1{margin:0 0 4px;font-size:clamp(1.6rem,5vw,2.4rem)}.pond p{margin:3px 0}.pond .verse{text-align:left;margin:6px 0 0}
+body[data-theme=pond] .card::before{content:'';display:block;height:12px;background:repeating-linear-gradient(0deg,var(--accent) 0 2px,#fff0 2px 4px)}
+/* Elliot: cartoon title card */
+.toon{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;background:repeating-conic-gradient(#ffd23f 0 12deg,#ffe58a 12deg 24deg);border:4px solid #111;border-radius:18px;padding:30px 28px 34px;margin:8px auto 38px;max-width:720px;box-shadow:8px 8px 0 #111;color:#111}
+.toon .plate{background:#fff;border:4px solid #111;box-shadow:5px 5px 0 #d62828;padding:12px 20px;transform:rotate(-2deg)}
+.toon .plate .kicker{margin:0;color:#d62828}.toon h1{margin:0;font-size:clamp(1.5rem,5vw,2.3rem);text-transform:uppercase}
+.bubble{position:relative;display:inline-block;background:#fff;border:4px solid #111;border-radius:50%/60%;padding:8px 26px;margin:30px 0 0;font-weight:700;font-size:1.35rem;transform:rotate(3deg)}
+.bubble::before{content:'';position:absolute;left:30px;bottom:-24px;border-style:solid;border-width:24px 0 0 26px;border-color:#111 transparent transparent}
+.bubble::after{content:'';position:absolute;left:34px;bottom:-16px;border-style:solid;border-width:18px 0 0 20px;border-color:#fff transparent transparent}
+.hotdog{width:170px;flex:none;filter:drop-shadow(4px 4px 0 #111)}
+/* Sadie: recipe card */
+.recipe{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fffdf5 repeating-linear-gradient(transparent 0 31px,#9bb88a55 31px 32px);border:1px solid #c9b48a;border-top:6px solid #b8405e;border-radius:6px;padding:26px 32px;margin:8px auto 34px;max-width:720px;color:#3d2b30;box-shadow:3px 5px 0 #b8405e33}
+.recipe h1{margin:0 0 10px;font-size:clamp(1.6rem,5vw,2.5rem)}.recipe p{margin:4px 0}.recipe .verse{text-align:left}.bloom{width:150px;flex:none}
+body[data-theme=garden] .card{border-top:5px solid var(--accent);background-image:repeating-linear-gradient(transparent 0 27px,#9bb88a33 27px 28px)}
+body[data-theme=garden] .tag{background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:3px;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+/* Todd: open book */
+.page-book{text-align:center;max-width:640px;margin:8px auto 34px;padding:26px 28px 24px;background:#fffaf0;border:1px solid #8a6a3a;outline:1px solid #8a6a3a88;outline-offset:-8px;color:#3b2f1e;box-shadow:0 8px 20px #3b2f1e22}
+.page-book h1{margin:4px 0;font-size:clamp(1.7rem,5vw,2.5rem)}.page-book .verse{max-width:36ch;margin:8px auto 0}.page-book .small{margin:6px 0 0;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+.book{width:150px}.rule{width:180px;margin:8px auto 4px;display:block}
+body[data-theme=scripture] #plist .grid{counter-reset:v}
+body[data-theme=scripture] .card{counter-increment:v;outline:1px solid #8a6a3a66;outline-offset:-6px}
+body[data-theme=scripture] .cb h3::before{content:counter(v);font-size:.65em;vertical-align:super;color:var(--accent);margin-right:6px}
+body[data-theme=scripture] .tag{background:transparent;color:var(--accent);padding:0;font-variant:small-caps;letter-spacing:.06em;font-style:italic;border-radius:0}
+/* Deena: dog tag */
+.collar{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff7e6;color:#4a3222;border:3px dashed #8c4f1f;border-radius:28px;padding:22px 34px;margin:8px auto 34px;max-width:720px}
+.collar h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.5rem)}.collar p{margin:4px 0}.collar .verse{text-align:left}
+.dogtag{width:130px;flex:none;filter:drop-shadow(0 5px 4px #4a322244)}
+body[data-theme=dogs] .card{position:relative}
+body[data-theme=dogs] .card::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 36px 36px 0;border-color:transparent var(--bg) #d9a35a transparent}
+body[data-theme=dogs] .tag{background:#8c4f1f;border-radius:999px 999px 999px 3px}
+/* Teddy: arctic */
+.floe{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap;background:linear-gradient(#f6fbff,#cfe8fa);border:3px solid #fff;outline:2px solid #9ccbee;border-radius:44px 44px 64px 64px/40px 40px 30px 30px;padding:24px 34px;margin:8px auto 34px;max-width:720px;color:#16324a;box-shadow:0 10px 0 #9ccbee66}
+.floe h1{margin:0 0 8px;font-size:clamp(1.7rem,5vw,2.6rem)}.floe p{margin:4px 0}.floe .verse{text-align:left}
+.bear{width:150px;flex:none}
+body[data-theme=polar]::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;animation:snow 26s linear infinite;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='white'%3E%3Ccircle cx='30' cy='40' r='3'/%3E%3Ccircle cx='120' cy='90' r='2'/%3E%3Ccircle cx='210' cy='30' r='3.5'/%3E%3Ccircle cx='270' cy='150' r='2'/%3E%3Ccircle cx='70' cy='180' r='3'/%3E%3Ccircle cx='160' cy='230' r='2.5'/%3E%3Ccircle cx='250' cy='270' r='3'/%3E%3Ccircle cx='20' cy='280' r='2'/%3E%3C/g%3E%3C/svg%3E")}
+@keyframes snow{to{background-position:0 300px}}
+@media (prefers-reduced-motion:reduce){body[data-theme=polar]::before{animation:none}}
+body[data-theme=polar] .card{background:linear-gradient(#e2f2ff,#fff 70px);border:2px solid #bfe0f7}
+body[data-theme=polar] .tag{background:#2f80c4;border-radius:999px 999px 999px 4px}
+/* Michael: quest board */
+.quest{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;background:#f1e6cf;color:#2b1d14;border:4px double #b8860b;border-radius:6px;padding:26px 34px;margin:8px auto 36px;max-width:720px;box-shadow:0 0 0 6px #24183a,0 0 0 8px #b8860b88,0 12px 30px #0008}
+.quest h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.5rem)}.quest p{margin:5px 0}.quest .stats{font-family:'Lora',serif}.quest .verse{text-align:left}
+.d20{width:120px;flex:none;filter:drop-shadow(0 4px 6px #0006)}
+body[data-theme=rpg] .tag{border-radius:2px;font-family:'Cinzel',serif;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem}
+body[data-theme=rpg] .tag[data-p="1"]{background:#c2410c}body[data-theme=rpg] .tag[data-p="2"]{background:#2563eb}body[data-theme=rpg] .tag[data-p="3"]{background:#6b7280}
+body[data-theme=rpg] .price::before{content:'Cost: ';font-weight:400}
+body[data-theme=rpg] .card{background-image:linear-gradient(#0000,#b8860b1a)}
+/* Zachary: math notebook */
+.notebook{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff linear-gradient(90deg,transparent 38px,#d1495b66 38px,#d1495b66 40px,transparent 40px);border:1px solid #1d2b53;box-shadow:6px 6px 0 #d1495b;padding:24px 28px 24px 56px;margin:8px auto 34px;max-width:760px;color:#1d2b53}
+.notebook h1{margin:0 0 14px;font-size:clamp(1.7rem,5vw,2.6rem)}
+.thm{font-family:'Lora',serif;font-size:1.05rem;margin:4px 0}.thm b{font-style:italic}.qed{margin-left:6px}
+.notebook .verse{text-align:left;margin:12px 0 0}
+.graph{width:170px;flex:none}
+body[data-theme=math] #plist .grid{counter-reset:q}
+body[data-theme=math] .card{counter-increment:q;background-image:linear-gradient(90deg,transparent 34px,#d1495b55 34px,#d1495b55 36px,transparent 36px)}
+body[data-theme=math] .cb{padding-left:46px}
+body[data-theme=math] .cb h3::before{content:counter(q) '. ';color:var(--accent)}
+body[data-theme=math] .tag{background:transparent;color:#1d2b53;border:1px solid #1d2b53;border-radius:0;font-style:italic}
+.eb{text-align:center;margin:0 0 22px}
+/* Jacob: terminal + PC rig */
+.term-wrap{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0 30px}
+.term{flex:1 1 360px;max-width:560px;background:#0d1117;border:1px solid #7b5cff;border-radius:6px;box-shadow:0 0 24px #7b5cff44;color:#c9d1d9;overflow:hidden}
+.term .bar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#161b22;font-size:.8rem;color:#8b949e}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f56}.term .bar i:nth-child(2){background:#ffbd2e}.term .bar i:nth-child(3){background:#27c93f}.term .bar span{margin-left:8px}
+.term pre{margin:0;padding:16px 18px;font:500 1rem/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.term pre b{color:#3fb950}
+.cur{display:inline-block;width:.6em;height:1.1em;background:#3fb950;vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+.rig{width:150px;filter:drop-shadow(0 0 14px #7b5cff88)}
+body[data-theme=tech] .card::before{content:'';display:block;height:24px;background:radial-gradient(circle at 14px 12px,#ff5f56 4px,transparent 5px),radial-gradient(circle at 30px 12px,#ffbd2e 4px,transparent 5px),radial-gradient(circle at 46px 12px,#27c93f 4px,transparent 5px),#0d1117}
+body[data-theme=tech] .cb{font-family:ui-monospace,Consolas,monospace;font-size:.92rem}
+body[data-theme=tech] .tag{background:transparent;border:1px solid var(--accent);color:#b9a8ff;border-radius:2px;letter-spacing:.04em}
+body[data-theme=tech] .price{color:#3fb950}
+body[data-theme=tech] .cb p b::before{content:'// ';opacity:.6}
+/* Taylor: patient chart */
+.chart{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;color:#16423c;border:2px solid #1b8a7e;border-top-width:14px;border-radius:12px;padding:20px 26px;margin:8px auto 30px;max-width:720px;box-shadow:0 4px 0 #1b8a7e33}
+.chart h1{margin:0 0 12px;font-size:clamp(1.6rem,4.5vw,2.4rem)}
+.chart dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.chart dt{font-weight:700;color:#1b8a7e}.chart dd{margin:0;border-bottom:1px dashed #1b8a7e66}
+.chart .verse{margin:12px 0 0;text-align:left}
+.pawart{width:110px}
+body[data-theme=vet] .card{border-top:8px solid var(--accent)}
+body[data-theme=vet] .tag{background:transparent;color:#1b8a7e;border:2px solid #1b8a7e;border-radius:6px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;transform:rotate(-2deg)}
+h1.pg{font-family:'Bitter',serif;font-size:clamp(2rem,5vw,3rem);margin:8px 0 18px}
+.intro h1{font-family:'Bitter',serif;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.08;max-width:17ch;margin:6px 0 18px}
+.lead{font-size:1.1rem;line-height:1.65;max-width:60ch}
+.kicker{font-family:'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;color:var(--accent);margin:18px 0 6px;font-weight:700}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin:34px 0 18px;border-top:2px solid currentColor;padding-top:20px}
+.how p{margin:4px 0 0;line-height:1.5}.small{opacity:.7;font-size:.9rem}
+.person{transform:rotate(var(--tilt,0deg));transition:transform .15s}.person:hover{transform:rotate(0) translateY(-3px)}
+.person small{display:block;opacity:.85;margin-top:2px}.mono{font-size:3.2rem;font-weight:700;line-height:1}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 22px}
+.filters input,.filters select{font:inherit}
+.filters label{font-size:.85rem;display:flex;flex-direction:column;gap:3px}.filters label.chk{flex-direction:row;align-items:center;gap:6px;padding-bottom:9px}
+.know{background:var(--card);color:var(--ink);border-radius:var(--r,14px);border:var(--bd,1px solid #0002);padding:16px 20px;margin:0 0 22px}
+.know h2{margin:0 0 8px;font-size:1.05rem}.know dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0}.know dt{font-weight:700;color:var(--accent)}.know dd{margin:0}
+.claimlist{list-style:none;padding:0}.claimlist li{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);color:var(--ink);padding:12px 16px;border-radius:12px;margin-bottom:8px;flex-wrap:wrap}
+.grid.one{grid-template-columns:minmax(260px,420px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <h1>Airsoft Flip Tracker</h1>
-    <span><button class="ghost small editonly" id="undoBtn" data-act="undo" title="Undo the last change">↶ Undo</button> <span id="status"></span></span>
-  </div>
-  <nav id="nav"></nav>
-</header>
+<header><a href="#">Family Wishlist</a><nav><a href="#family">Family</a><a href="#surprise">Gift ideas</a><a href="#claims">My claims</a><a href="#stats">Stats</a><a href="#hall">Hall of Fame</a><a href="#admin" id="adm" hidden>Admin</a><span id="auth"></span></nav></header>
 <main id="app"></main>
-<dialog id="dlg"></dialog>
+<footer><span id="foot"></span><br><a href="#" id="tourLink">Take the tour</a></footer>
+<dialog id="tourDlg" class="tour"></dialog>
 
-<script>
-/* ---------- helpers ---------- */
+<dialog id="unlockDlg"><form method="dialog" id="unlockForm">
+<h2>Unlock claiming</h2>
+<label>Passcode<input id="pass" type="password" required></label>
+<label>Who are you?<select id="who"></select></label>
+<p class="err" id="uErr"></p>
+<button type="submit">Unlock</button> <button type="button" class="ghost" onclick="unlockDlg.close()">Cancel</button>
+</form></dialog>
+
+<dialog id="itemDlg"><form method="dialog" id="itemForm">
+<h2 id="itemTitle">Add item</h2>
+<label>Name<input name="title" required></label>
+<label>Link<input name="link" type="url"></label>
+<label>Image URL<input name="image" type="url"></label>
+<label>Price<input name="price" placeholder="$29.99"></label>
+<label>Priority<select name="priority"><option value="1">Must-have</option><option value="2" selected>Would love</option><option value="3">Nice to have</option></select></label>
+<label>Short description<textarea name="desc" rows="2"></textarea></label>
+<label>Why I want it<textarea name="why" rows="2"></textarea></label>
+<label>What it’ll do for me<textarea name="does" rows="2"></textarea></label>
+<label>Possible substitutes<textarea name="subs" rows="2"></textarea></label>
+<label><input type="checkbox" name="paused"> Hide for now (editors still see it)</label>
+<label><input type="checkbox" name="group"> Better as a group gift (expensive)</label>
+<label><input type="checkbox" name="received"> Received it 🎉 (moves to the Hall of Fame)</label>
+<label>Thank-you note<textarea name="note" rows="2"></textarea></label>
+<label>Photo link (optional)<input name="photo" type="url"></label>
+<button type="submit">Save item</button> <button type="button" class="ghost" onclick="itemDlg.close()">Cancel</button>
+</form></dialog>
+
+<dialog id="profDlg"><form method="dialog" id="profForm">
+<h2>Good to know</h2>
+<label>Sizes<textarea name="sizes" rows="2" placeholder="Shirt L, pants 32x32, shoe 10.5, ring 9"></textarea></label>
+<label>Favorites (colors, snacks, stores)<textarea name="favorites" rows="2"></textarea></label>
+<label>Please don’t buy<textarea name="avoid" rows="2"></textarea></label>
+<label>Allergies<textarea name="allergies" rows="2"></textarea></label>
+<button type="submit">Save</button> <button type="button" class="ghost" onclick="profDlg.close()">Cancel</button>
+</form></dialog>
+
+<dialog id="impDlg"><form method="dialog" id="impForm">
+<h2>Import from Amazon</h2>
+<p>1. Drag this button to your bookmarks bar (one time only): <a id="bm" class="btn">📥 Grab wishlist</a></p>
+<p>2. Open the Amazon wishlist, scroll to the very bottom so every item loads, then click that bookmark.</p>
+<p>3. Paste what it copied here:</p>
+<textarea id="impText" rows="5" required></textarea>
+<p class="err" id="impErr"></p>
+<button type="submit">Import items</button> <button type="button" class="ghost" onclick="impDlg.close()">Cancel</button>
+</form></dialog>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,doc,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// 1) Paste your Firebase config here (Firebase console → Project settings → Your apps)
+const firebaseConfig = {
+  apiKey: "AIzaSyBPpKLFzgHjRvxulYD1EDaynWlafTRPjnA",
+  authDomain: "familywishlist-a5065.firebaseapp.com",
+  projectId: "familywishlist-a5065",
+  storageBucket: "familywishlist-a5065.firebasestorage.app",
+  messagingSenderId: "658362208004",
+  appId: "1:658362208004:web:1205964cc47ed93fe68a51",
+  measurementId: "G-D86755X2CW"
+};
+// 2) These two accounts hold your passcodes (create them in Firebase → Authentication)
+const FAMILY_EMAIL = "family@ourwishlist.app";
+const EDITOR_EMAIL = "editor@ourwishlist.app";
+
+const T = {
+  cartoon:{bg:'#ffd23f',card:'#fff',ink:'#1a1a1a',acc:'#d62828',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffffaa 9px,transparent 10px) 0 0/44px 44px',e:'🎈'},
+  pond:{bg:'#7cc6d6',card:'#fffdf5',ink:'#123a44',acc:'#e98a00',font:"'Fredoka',sans-serif",pat:'repeating-radial-gradient(circle at 30% 20%,#ffffff22 0 6px,transparent 6px 28px)',e:'🦆🐟'},
+  tech:{bg:'#10131a',card:'#1b2130',ink:'#e8eefc',acc:'#7b5cff',font:"'Space Grotesk',sans-serif",pat:'linear-gradient(#7b5cff18 1px,transparent 1px) 0 0/100% 26px,linear-gradient(90deg,#7b5cff18 1px,transparent 1px) 0 0/26px 100%',e:'🖥️'},
+  garden:{bg:'#f6d6de',card:'#fff',ink:'#3d2b30',acc:'#b8405e',font:"'Lora',serif",pat:'radial-gradient(#7fa06855 4px,transparent 5px) 0 0/34px 34px',e:'🌸🍳'},
+  tools:{bg:'#b9bec4',card:'#f4f5f6',ink:'#1f2428',acc:'#e85d04',font:"'Bitter',serif",pat:'repeating-linear-gradient(45deg,transparent 0 26px,#00000010 26px 52px)',e:'🔧🪚'},
+  vet:{bg:'#bfe8dc',card:'#fff',ink:'#16423c',acc:'#1b8a7e',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff88 5px,transparent 6px) 0 0/40px 40px',e:'🐾🩺'},
+  tactical:{bg:'#3b4030',pink:'#ece6d2',card:'#ece6d2',ink:'#22251c',acc:'#a8752a',font:"'Space Grotesk',sans-serif",pat:'repeating-linear-gradient(-30deg,transparent 0 18px,#00000018 18px 36px)',e:'🎯💻'},
+  scripture:{bg:'#e9dcbc',card:'#fffaf0',ink:'#3b2f1e',acc:'#7a4a1e',font:"'Lora',serif",pat:'none',e:'📖',verse:'“Every good gift and every perfect gift is from above.” James 1:17 (NKJV)'},
+  dogs:{bg:'#f2c27b',card:'#fff8ec',ink:'#4a3222',acc:'#8c4f1f',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff55 6px,transparent 7px) 0 0/36px 36px',e:'🐶'},
+  rpg:{bg:'#24183a',pink:'#f3e9ff',card:'#f1e6cf',ink:'#2b1d14',acc:'#b8860b',font:"'Cinzel',serif",pat:'radial-gradient(#e0b04022 1px,transparent 2px) 0 0/18px 18px',e:'🎲🐉'},
+  polar:{bg:'#dcefff',card:'#fff',ink:'#16324a',acc:'#2f80c4',font:"'Fredoka',sans-serif",pat:'radial-gradient(#ffffff 3px,transparent 4px) 0 0/36px 36px,radial-gradient(#ffffffaa 2px,transparent 3px) 18px 18px/36px 36px',e:'🐻‍❄️'},
+  math:{bg:'#f4f8ff',card:'#fff',ink:'#1d2b53',acc:'#d1495b',font:"'Space Grotesk',sans-serif",pat:'linear-gradient(#3a6ea522 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#3a6ea522 1px,transparent 1px) 0 0/22px 100%',e:'📐➗'}
+};
+
+const svgBg = x => 'url("data:image/svg+xml,' + encodeURIComponent(x) + '")';
+const CIRCUIT = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='#7b5cff' stroke-opacity='.2' stroke-width='1.5'><path d='M0 30h40l10 10h30M60 0v25l15 15M120 90H90l-10 10v20M30 120V95l15-15h20'/><circle cx='80' cy='40' r='3'/><circle cx='45' cy='80' r='3'/><circle cx='85' cy='100' r='3'/><circle cx='60' cy='25' r='3'/></svg>`);
+const PAWS = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='110' height='110'><g fill='#1b8a7e' fill-opacity='.13' transform='rotate(-20 55 55)'><ellipse cx='32' cy='44' rx='6' ry='8'/><ellipse cx='44' cy='34' rx='6' ry='8'/><ellipse cx='58' cy='34' rx='6' ry='8'/><ellipse cx='70' cy='44' rx='6' ry='8'/><path d='M51 50c-10 0-19 9-17 17 1 6 8 6 17 4 9 2 16 2 17-4 2-8-7-17-17-17z'/></g></svg>`);
+const CAMO = svgBg(`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill='#000' fill-opacity='.16'><ellipse cx='40' cy='50' rx='38' ry='22' transform='rotate(-20 40 50)'/><ellipse cx='150' cy='40' rx='30' ry='18' transform='rotate(25 150 40)'/><ellipse cx='110' cy='130' rx='42' ry='20' transform='rotate(-10 110 130)'/><ellipse cx='30' cy='170' rx='28' ry='16'/></g><g fill='#a8752a' fill-opacity='.16'><ellipse cx='95' cy='45' rx='24' ry='14' transform='rotate(40 95 45)'/><ellipse cx='185' cy='150' rx='30' ry='18' transform='rotate(-30 185 150)'/><ellipse cx='60' cy='110' rx='22' ry='12'/></g></svg>`);
+const X = {
+  cartoon:{bd:'3px solid #111',sh:'5px 5px 0 #111',r:'14px'}, pond:{r:'24px',sh:'0 6px 0 #5aa7b8'},
+  tech:{bd:'1px solid #7b5cff',r:'4px',sh:'0 0 18px #7b5cff44',pat:CIRCUIT}, garden:{r:'30px 8px 30px 8px',sh:'0 4px 14px #b8405e22'},
+  tools:{bd:'2px solid #444',r:'3px',sh:'4px 4px 0 #0005'}, vet:{r:'18px',sh:'0 3px 10px #1b8a7e33',pat:PAWS},
+  tactical:{bd:'2px dashed #3b4030',r:'2px',pat:CAMO}, scripture:{bd:'1px solid #8a6a3a',r:'2px'},
+  dogs:{r:'24px',sh:'0 5px 0 #c98a3a'}, rpg:{bd:'4px double #b8860b',r:'6px'},
+  polar:{r:'28px',sh:'0 4px 14px #2f80c433'}, math:{bd:'1px solid #1d2b53',r:'0',sh:'4px 4px 0 #d1495b'}
+};
+for (const k in X) Object.assign(T[k], X[k]);
+for (const k in T) T[k].name = k;
+let curTheme = null;
+const LBL = {tech:{1:'[MUST]',2:'[WANT]',3:'[NICE]'}, vet:{1:'Urgent',2:'Routine',3:'Elective'}, math:{1:'Axiom',2:'Theorem',3:'Corollary'}, rpg:{1:'Legendary',2:'Rare',3:'Common'}, dogs:{1:'Top dog',2:'Wag-worthy',3:'Small treat'}, pond:{1:'Hooked',2:'Nibbling',3:'Just floating by'}, cartoon:{1:'Star billing',2:'Featured',3:'Cameo'}, garden:{1:'Main course',2:'Side dish',3:'Garnish'}, tactical:{1:'Priority one',2:'Standard issue',3:'Optional kit'}, tools:{1:'Shop essential',2:'Good to have',3:'Spare'}};
+
+const PEOPLE = [
+  {id:'stephen',quote:'Layer by layer, duck by duck. 🦆',name:'Stephen',bday:'07-08',theme:'pond',likes:'Fish, ducks, 3D printing, airsoft'},
+  {id:'jacob',quote:'More RAM. Always more RAM.',name:'Jacob',bday:'12-30',theme:'tech',likes:'Desktop PCs and all things tech'},
+  {id:'elliot',quote:'Hot dog! 🌭',name:'Elliot',bday:'08-15',theme:'cartoon',likes:'Classic cartoons'},
+  {id:'sadie',quote:'Grow it, cook it, share it.',name:'Sadie',bday:'08-15',theme:'garden',likes:'Flowers and cooking'},
+  {id:'alex',quote:'Measure twice, cut once.',name:'Alex',bday:'11-28',theme:'tools',likes:'Tools'},
+  {id:'taylor',quote:'Healing the ones who can’t say thank you.',name:'Taylor',bday:'01-22',theme:'vet',likes:'Veterinarian'},
+  {id:'mitchell',quote:'Aim small, miss small.',name:'Mitchell',bday:'09-25',theme:'tactical',likes:'Tech and guns'},
+  {id:'todd',name:'Todd',bday:'05-02',theme:'scripture',likes:'The Bible'},
+  {id:'deena',quote:'Home is wherever the dog is.',name:'Deena',bday:'05-20',theme:'dogs',likes:'Dogs'},
+  {id:'michael',quote:'Roll for initiative. 🎲',name:'Michael',bday:'04-19',theme:'rpg',likes:'Roleplaying games'},
+  {id:'teddy',quote:'Stay cool. ❄️',name:'Teddy',bday:'04-14',theme:'polar',likes:'Polar bears'},
+  {id:'zachary',quote:'Keep calm and carry the one.',name:'Zachary',bday:'03-07',theme:'math',likes:'Math'}
+];
+
+let db = null, auth = null, fbError = '';
+try { const app = initializeApp(firebaseConfig); db = getFirestore(app); auth = getAuth(app); }
+catch (e) { fbError = e.message; }
+let items = [], claims = {}, role = null, me = localStorage.getItem('me') || '', stopClaims = null, editing = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
-const money = n => fmt.format(n || 0);
-const num = v => parseFloat(v) || 0;
-const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
-const cls = n => n > 0.004 ? 'pos' : n < -0.004 ? 'neg' : '';
-const PLATFORMS = ['HopUp', 'Facebook', 'eBay', 'Local / cash', 'Other'];
+const PRI = {1:'Must-have',2:'Would love',3:'Nice to have'};
 
-function b64enc(str){ const bytes = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); }
-function b64dec(b64){ const bin = atob(b64.replace(/\s/g, '')); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0)); return new TextDecoder().decode(bytes); }
-
-/* ---------- state ---------- */
-const DEFAULT_CATS = ['Sniper','Spring','GBB','GBBR','AEG','LPAEG','HPA','Optics','Magazines','Batteries & chargers','Gear','BBs & ammo','Parts & upgrades','Attachments','Other'];
-const EXP_CATS = ['Testing BBs & ammo','Green gas / CO2','Batteries','Packing supplies','Tools','Mileage / fuel','Fees & subscriptions','Other'];
-const blank = () => ({version:1, settings:{feePct:10, staleDays:30}, items:[], trades:[], expenses:[]});
-function normalize(d){
-  const s = Object.assign(blank(), d || {});
-  s.settings = Object.assign({feePct:10, staleDays:30, targetProfit:10, categories:DEFAULT_CATS.slice()}, s.settings || {});
-  if (!s.settings.categories || !s.settings.categories.length) s.settings.categories = DEFAULT_CATS.slice();
-  s.items = s.items || []; s.trades = s.trades || []; s.expenses = s.expenses || [];
-  return s;
+function daysUntil(m, d){
+  const now = new Date(); now.setHours(0,0,0,0);
+  let t = new Date(now.getFullYear(), m-1, d);
+  if (t < now) t.setFullYear(t.getFullYear()+1);
+  return Math.round((t-now)/864e5);
 }
-let S = normalize(JSON.parse(localStorage.getItem('ag_data') || 'null'));
-let sha = localStorage.getItem('ag_sha') || null;
-let dirty = localStorage.getItem('ag_dirty') === '1';
-let view = 'dash';
-let repYear = '', taxYear = String(new Date().getFullYear());
-let invFilter = {status:'stock', q:'', cat:'', src:'', sort:'new'};
+function setVars(t){
+  curTheme = t ? t.name : null; document.body.dataset.theme = curTheme || '';
+  const r = document.body.style;
+  if (!t){ ['--bg','--card','--ink','--page-ink','--accent','--font','--pat','--r','--bd','--sh','--cr'].forEach(v=>r.removeProperty(v)); return; }
+  r.setProperty('--bg',t.bg); r.setProperty('--card',t.card); r.setProperty('--ink',t.ink);
+  r.setProperty('--page-ink',t.pink||t.ink); r.setProperty('--accent',t.acc); r.setProperty('--font',t.font); r.setProperty('--pat',t.pat); r.setProperty('--r',t.r||'18px'); r.setProperty('--bd',t.bd||'none'); r.setProperty('--sh',t.sh||'none');
+  { const n = parseInt(t.r); r.setProperty('--cr', (isNaN(n) ? 10 : Math.min(14, n)) + 'px'); }
+}
 
-const baseCost = it => it.acquiredVia === 'trade' ? num(it.tradeBasis) : num(it.buyPrice) + num(it.buyShip);
-const partsCost = it => (it.parts || []).reduce((a, p) => a + num(p.amount), 0);
-const basis = it => baseCost(it) + partsCost(it);
-const feeRate = () => Math.min(0.99, num(S.settings.feePct) / 100);
-const up = x => Math.ceil(x * 100 - 1e-6) / 100;
-// lowest list price that still covers cost after the fee (fee is a % of price + buyer shipping)
-const beOnline = (b, ship) => up((b + feeRate() * ship) / (1 - feeRate()));
-const staleRef = it => (it.listing && it.listing.date) || it.buyDate;
-const staleAge = it => daysBetween(staleRef(it), today());
-const drops = it => { const h = (it.listing && it.listing.history) || []; let n = 0; for (let i = 1; i < h.length; i++) if (h[i].price < h[i - 1].price) n++; return n; };
-const catSelect = (name, cur) => { const l = [...S.settings.categories]; if (cur && !l.includes(cur)) l.push(cur); return `<select name="${name}"><option value="">(none)</option>${l.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`; };
-// Buyer-paid shipping goes straight to the label, so it never touches your money. It only raises the fee.
-const saleNet = s => num(s.price) - num(s.fee) - num(s.shipCost);
-const itemProfit = it => saleNet(it.sale) - basis(it);
+function renderAuth(){
+  $('#adm').hidden = role !== 'editor';
+  $('#foot').textContent = aboutText || 'Made by Stephen for the family.';
+  $('#auth').innerHTML = role
+    ? `<span>Hi, ${esc(me)}${role==='editor'?' (editor)':''}</span> <button class="ghost" id="out">Lock</button>`
+    : `<button id="in">Unlock claiming</button>`;
+  $('#out')?.addEventListener('click', ()=>signOut(auth));
+  $('#in')?.addEventListener('click', ()=>{ $('#uErr').textContent=''; unlockDlg.showModal(); });
+}
 
-/* ---------- GitHub sync ---------- */
-const gh = {
-  cfg(){ return JSON.parse(localStorage.getItem('ag_cfg') || '{}'); },
-  ok(){ const c = this.cfg(); return !!(c.owner && c.repo && c.token); },
-  urlFor(path){ const c = this.cfg(); return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/` + path.split('/').map(encodeURIComponent).join('/'); },
-  url(){ return this.urlFor(this.cfg().path || 'data.json'); },
-  headers(){ return {Authorization:'Bearer ' + this.cfg().token, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}; }
+let profiles = {}, profFor = null, F = {q:'',pri:'0',max:'0',free:false}, S = {who:'any',max:'0',pri:'0',free:true,pick:null,none:false};
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const num = v => parseFloat(String(v||'').replace(/[^0-9.]/g,'')) || 0;
+const fits = (i, max) => !max || (num(i.price) > 0 && num(i.price) <= max);
+const opt = (a, cur) => a.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('');
+const PRI_O = [[0,'Any priority'],[1,'Must-have'],[2,'Would love'],[3,'Nice to have']];
+const MAX_O = [[0,'Any price'],[25,'Under $25'],[50,'Under $50'],[100,'Under $100'],[200,'Under $200']];
+const SP_MAX = [[0,'No limit'],[15,'$15'],[25,'$25'],[50,'$50'],[100,'$100']];
+const SP_PRI = [[0,'Anything on their list'],[1,'Must-haves only'],[2,'Must-haves and would-loves']];
+function nextBday(){
+  return PEOPLE.map(p=>{const [m,d]=p.bday.split('-').map(Number); return {p,m,d,n:daysUntil(m,d)};}).sort((a,b)=>a.n-b.n)[0];
+}
+function bdayLine(){
+  const b = nextBday();
+  return b.n===0 ? `It’s ${b.p.name}’s birthday today` : `Next birthday: ${b.p.name}, ${MON[b.m-1]} ${b.d} (${b.n} day${b.n>1?'s':''} away)`;
+}
+
+let aboutText = '', AD = {who:null}, reacts = {}, stopReacts = null;
+const EMPTY = {
+  tech:'No items yet. {n}’s list is still compiling.', pond:'Nothing here yet. {n} is still waiting for a bite.', cartoon:'The feature presentation hasn’t started. Check back soon.',
+  garden:'The recipe box is empty for now. Something good is still cooking.', tools:'The pegboard’s bare. Tools on order will show up here.', vet:'No open requests. The chart is clear.',
+  tactical:'No requests filed yet. Awaiting orders.', scripture:'Nothing has been recorded yet. Check back soon.', dogs:'No treats requested yet. {n} is still sniffing around.',
+  rpg:'The quest board is empty. No quests have been posted yet.', polar:'The log is empty. Even the polar bear is waiting.', math:'No problems on this worksheet yet. Check back soon.'
 };
-const forceView = new URLSearchParams(location.search).has('view');
-const readOnly = () => forceView || !gh.ok();
-const RO_OK = new Set(['tab', 'view-photo', 'dlg-close', 'save-gh', 'pull', 'csv-sales', 'csv-exp', 'csv-inv']);
-function hostSource(){
-  const h = location.hostname;
-  if (!h.endsWith('.github.io')) return null;
-  const seg = location.pathname.split('/').filter(Boolean)[0];
-  return {owner:h.split('.')[0], repo:seg && !seg.includes('.') ? seg : h, branch:'main', path:'data.json'};
+const bdayToday = p => { const [m,d] = p.bday.split('-').map(Number); return daysUntil(m,d) === 0; };
+function popOnce(k){ try{ if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); }catch{} setTimeout(confetti, 300); }
+function bdayBanner(p){ if (!bdayToday(p)) return ''; popOnce('bd'+p.id); return `<div class="bday">Happy birthday, ${esc(p.name)}!</div>`; }
+function homeBanner(){ const l = PEOPLE.filter(bdayToday); if (!l.length) return ''; popOnce('bdhome');
+  return `<div class="bday">Happy birthday, ${l.map(p=>esc(p.name)).join(' and ')}!</div>`; }
+function monthLine(){
+  const mo = new Date().getMonth()+1, l = PEOPLE.filter(p=>+p.bday.slice(0,2)===mo).map(p=>`${esc(p.name)} (${MON[mo-1].slice(0,3)} ${+p.bday.slice(3)})`);
+  return l.length ? `<p class="small">Birthdays this month: ${l.join(', ')}</p>` : '';
 }
-function publicSource(){
-  const q = new URLSearchParams(location.search), r = (q.get('repo') || '').split('/');
-  if (r.length === 2 && r[0] && r[1]) return {owner:r[0], repo:r[1], branch:q.get('branch') || 'main', path:q.get('path') || 'data.json'};
-  const h = hostSource();
-  if (h) { if (q.get('branch')) h.branch = q.get('branch'); if (q.get('path')) h.path = q.get('path'); }
-  return h;
+function timeline(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  const dots = PEOPLE.map(p=>{ const [m,d] = p.bday.split('-').map(Number); return {p,m,d,n:daysUntil(m,d)}; }).sort((a,b)=>a.n-b.n);
+  const mons = []; for (let k=1; k<=12; k++){ const t = new Date(now.getFullYear(), now.getMonth()+k, 1), x = Math.round((t-now)/864e5)/365*100; if (x<=100) mons.push({l:MON[t.getMonth()].slice(0,3), x}); }
+  return `<div class="tl" role="img" aria-label="Birthdays over the next year"><div><span class="axis"></span>
+    <span class="mo" style="left:0">Today</span>${mons.map(m=>`<span class="tick" style="left:${m.x}%"></span><span class="mo" style="left:${m.x}%">${m.l}</span>`).join('')}
+    ${dots.map((r,i)=>`<a class="dot" href="#${r.p.id}" title="${esc(r.p.name)} · ${MON[r.m-1]} ${r.d}" style="left:${r.n/365*100}%;top:${4+(i%3)*38}px;background:${T[r.p.theme].acc}">${esc(r.p.name[0])}</a>`).join('')}</div></div>`;
 }
-function shareLink(){
-  const c = gh.cfg(), h = hostSource(), q = new URLSearchParams();
-  if (c.owner && c.repo && (!h || h.owner.toLowerCase() !== c.owner.toLowerCase() || h.repo.toLowerCase() !== c.repo.toLowerCase())) q.set('repo', c.owner + '/' + c.repo);
-  if (c.branch && c.branch !== 'main') q.set('branch', c.branch);
-  if (c.path && c.path !== 'data.json') q.set('path', c.path);
-  const qs = q.toString();
-  return location.origin + location.pathname + (qs ? '?' + qs : '');
+function openProfile(id){
+  profFor = id; const f = $('#profForm'), d = profiles[id]||{};
+  ['sizes','favorites','avoid','allergies'].forEach(k=>f.elements[k].value = d[k]||''); profDlg.showModal();
 }
-function setStatus(t, kind){ const el = $('#status'); el.textContent = t; el.className = kind || ''; }
-function persistLocal(){ localStorage.setItem('ag_data', JSON.stringify(S)); localStorage.setItem('ag_dirty', dirty ? '1' : '0'); if (sha) localStorage.setItem('ag_sha', sha); else localStorage.removeItem('ag_sha'); }
-
-async function pull(force){
-  if (!gh.ok()) { setStatus('Saved in this browser only. Add GitHub details in Settings to sync.'); return; }
-  setStatus('Loading from GitHub…');
-  try {
-    const c = gh.cfg();
-    const r = await fetch(gh.url() + '?ref=' + encodeURIComponent(c.branch || 'main') + '&_=' + Date.now(), {headers:gh.headers(), cache:'no-store'});
-    if (r.status === 404) { sha = null; persistLocal(); setStatus('No data file in the repo yet. It will be created on your next save (or press Push now).', 'warn'); return; }
-    if (r.status === 401 || r.status === 403) throw new Error('GitHub rejected the token. Check its permissions.');
-    if (!r.ok) throw new Error('GitHub error ' + r.status);
-    const j = await r.json();
-    const remote = normalize(JSON.parse(b64dec(j.content)));
-    if (dirty && !force && !confirm('You have changes that have not synced yet. Replace them with the version on GitHub?')) { setStatus('Unsynced local changes. Press Push now to keep them.', 'warn'); return; }
-    S = remote; sha = j.sha; dirty = false; undoStack = []; snap = JSON.stringify(S); persistLocal(); render();
-    setStatus('Synced with GitHub ✓');
-  } catch (e) { setStatus('Could not load from GitHub: ' + e.message, 'err'); }
+async function quickAdd(pid, input){
+  const link = safeUrl(input.value.trim());
+  if (!link) return alert('Paste a full link that starts with https://');
+  let title = '';
+  try{ const u = new URL(link);
+    const seg = u.pathname.split('/').filter(x=>x.length>8 && !/^B0[A-Z0-9]{8}$/i.test(x))[0] || '';
+    title = decodeURIComponent(seg).replace(/[-_+]+/g,' ').trim() || u.hostname.replace('www.',''); }catch{}
+  title = title.replace(/\b\w/g,c=>c.toUpperCase()).slice(0,120);
+  const data = {person:pid, title, link, image:'', price:'', priority:2, desc:'', why:'', does:'', subs:'', updated:Date.now()};
+  try{ const ref = await addDoc(collection(db,'items'), data); input.value=''; openItem({id:ref.id, ...data}, pid); }
+  catch(e){ alert('That didn’t save: ' + e.message); }
 }
-
-async function pullPublic(){
-  const src = publicSource();
-  if (!src) { setStatus('Read-only view, but I can\'t tell which repo to load. Ask the owner for the share link.', 'err'); return; }
-  setStatus('Loading…');
-  const stamp = Date.now();
-  const urls = [`https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.branch}/${src.path}?_=${stamp}`];
-  if (!new URLSearchParams(location.search).get('repo')) urls.push(new URL(src.path, location.href).href + '?_=' + stamp);
-  for (const u of urls) {
-    try {
-      const r = await fetch(u, {cache:'no-store'});
-      if (!r.ok) continue;
-      S = normalize(JSON.parse(await r.text())); render();
-      setStatus('Read-only view · loaded ' + new Date().toLocaleTimeString()); return;
-    } catch (e) { /* try the next source */ }
-  }
-  setStatus('Could not load the data. The owner may not have saved anything yet.', 'err');
+function renderAdmin(){
+  setVars(null);
+  if (role !== 'editor'){ $('#app').innerHTML = '<h1 class="pg">Admin</h1><p class="lead">This page is for editors. Enter the editor passcode (top right) to use it.</p>'; return; }
+  const p = PEOPLE.find(x=>x.id===AD.who), list = p ? items.filter(i=>i.person===p.id) : [];
+  $('#app').innerHTML = `<div class="adm"><h1 class="pg">Admin</h1><p><button class="ghost" id="a-tour">Take the editor tour</button></p>
+    <h2>1. Whose list?</h2><div class="pills">${PEOPLE.map(x=>`<button class="${x.id===AD.who?'':'ghost'}" data-who="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    ${p ? `<h2>2. What would you like to do for ${esc(p.name)}?</h2>
+      <p><button id="a-add">Add an item</button> <button id="a-imp" class="ghost">Import from Amazon</button> <button id="a-info" class="ghost">Edit sizes and allergies</button> <a class="btn" href="#${p.id}">View their page</a></p>
+      <p class="eb" style="text-align:left"><input id="qa" type="url" placeholder="Paste a link to quick add"> <button id="qab">Quick add</button></p>
+      <h2>3. Their items (${list.length})</h2>
+      ${list.length ? list.map(i=>`<div class="admrow"><span><b>${esc(i.title)}</b>${i.received?' · received':''}</span><span><button class="ghost" data-act="edit" data-id="${i.id}">Edit</button> <button class="ghost" data-act="recv" data-id="${i.id}">${i.received?'Undo received':'Mark received'}</button> <button class="ghost" data-act="del" data-id="${i.id}">Delete</button></span></div>`).join('') : '<p>No items yet. Add one above.</p>'}`
+    : '<p class="small">Pick a name to see what you can do.</p>'}
+    <h2>Site settings</h2><label>About text (shows at the bottom of every page)<textarea id="about" rows="3">${esc(aboutText)}</textarea></label>
+    <p><button id="a-save">Save about text</button></p></div>`;
+  const A = $('#app');
+  A.querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click', ()=>{ AD.who = b.dataset.who; render(); }));
+  A.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, AD.who)));
+  $('#a-tour')?.addEventListener('click', ()=>startTour('editor'));
+  $('#a-add')?.addEventListener('click', ()=>openItem(null, AD.who));
+  $('#a-imp')?.addEventListener('click', ()=>{ impFor = AD.who; $('#impErr').textContent=''; impDlg.showModal(); });
+  $('#a-info')?.addEventListener('click', ()=>openProfile(AD.who));
+  $('#qab')?.addEventListener('click', ()=>quickAdd(AD.who, $('#qa')));
+  $('#a-save')?.addEventListener('click', async ()=>{ try{ await setDoc(doc(db,'site','about'), {text:$('#about').value.trim()}); alert('Saved.'); }catch(e){ alert('That didn’t save: ' + e.message); } });
 }
 
-let pushing = false, pushAgain = false, pushTimer = null;
-async function push(){
-  if (!gh.ok()) return;
-  if (pushing) { pushAgain = true; return; }
-  pushing = true; setStatus('Saving to GitHub…');
-  try {
-    const c = gh.cfg();
-    const body = {message:'Update tracker data', content:b64enc(JSON.stringify(S, null, 2)), branch:c.branch || 'main'};
-    if (sha) body.sha = sha;
-    const r = await fetch(gh.url(), {method:'PUT', headers:Object.assign({'Content-Type':'application/json'}, gh.headers()), body:JSON.stringify(body)});
-    if (r.status === 409 || r.status === 422) throw new Error('The file changed on GitHub (or was not loaded yet). Press Pull now, then redo your last change.');
-    if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('GitHub says no (' + r.status + '). Check the token, repo name and permissions.');
-    if (!r.ok) throw new Error('GitHub error ' + r.status);
-    const j = await r.json(); sha = j.content.sha; dirty = false; persistLocal();
-    setStatus('Saved to GitHub ✓');
-  } catch (e) { setStatus('Sync failed: ' + e.message, 'err'); }
-  finally { pushing = false; if (pushAgain) { pushAgain = false; if (dirty) push(); } }
+function toast(m){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(()=>t.remove(), 2600); }
+function rxBtns(i, own){
+  if (!role || own || i.received) return '';
+  const r = reacts[i.id] || {}, b = (k,l)=>{ const L = r[k]||[]; return ` <button class="ghost sm ${L.includes(me)?'on':''}" data-act="${k}" data-id="${i.id}">${l}${L.length?' · '+L.length:''}</button>`; };
+  return b('like','Good pick') + b('have','Already has one');
+}
+addEventListener('beforeprint', ()=>document.querySelectorAll('details').forEach(d=>{ d.dataset.was = d.open ? '1' : '0'; d.open = true; }));
+addEventListener('afterprint', ()=>document.querySelectorAll('details').forEach(d=>{ d.open = d.dataset.was === '1'; }));
+let termI = 0, logoN = 0;
+const pick = a => a[Math.random()*a.length|0];
+const EGGS = {
+  '.pond svg': ()=>toast('Quack!'),
+  '.d20': ()=>{ const r = 1+(Math.random()*20|0); toast(r===20 ? 'Natural 20! Critical success.' : r===1 ? 'Natural 1. The cat knocked it off the table.' : `You rolled a ${r}.`); if (r===20) confetti(); },
+  '.hotdog': ()=>{ toast('Hot dog!'); confetti(); },
+  '.dogtag': ()=>toast(pick(['Woof!','Who’s a good human?','Treats detected.'])),
+  '.bear': ()=>toast(pick(['Fun fact: polar bear skin is actually black.','Fun fact: polar bears are strong swimmers.','Brr.'])),
+  '.target': ()=>toast('Bullseye.'),
+  '.bench svg': ()=>toast(pick(['Nailed it.','Measure twice, cut once.','This wish is load-bearing.','Torque specs not included.'])),
+  '.graph': ()=>toast('π = 3.14159265358979…'),
+  '.pawart': ()=>toast('Heartbeat: 72 bpm. Healthy human.'),
+  '.bloom': ()=>toast('Looking good, Sadie.'.replace('Sadie','chef')),
+  '.term': ()=>{ const P = ['sudo make me a sandwich\nPermission denied.','sudo apt install more-ram\nE: Unable to locate more-ram. Try the wishlist.','rm -rf boredom\nDone.'];
+    document.querySelector('.term .cur')?.insertAdjacentText('beforebegin', P[termI++ % P.length] + '\n$ '); }
+};
+$('#app').addEventListener('click', e=>{ for (const sel in EGGS) if (e.target.closest(sel)){ EGGS[sel](); break; } });
+document.querySelector('header a').addEventListener('click', ()=>{ if (++logoN === 5){ logoN = 0; toast('You found the secret page. There isn’t one. Nice clicking, though.'); confetti(); } });
+
+const TOURS = {
+  family: [
+    ['Welcome', 'This is our family’s shared wishlist. Everyone’s gift ideas live here, along with sizes and favorites, so nobody has to guess. This quick tour takes about a minute.'],
+    ['Find a list', 'Open the Family tab and tap a name. Each card shows the item, its priority, and its price. Tap Details to see the photo, why they want it, and backup options.'],
+    ['Unlock to claim', 'Tap Unlock claiming at the top, enter the family passcode, and pick your name. This device will remember you, so you won’t have to do it every time.'],
+    ['Claim a gift', 'Tap “I’ll get this” so nobody doubles up. For a big gift, others can tap “I’m in too” and split it. “Good pick” and “Already has one” are quick notes for everyone else. The person a list belongs to can’t see who claimed what.'],
+    ['Track your gifts', 'My claims shows everything you’ve signed up for. Mark each one as bought, shipped, arrived, wrapped, or gifted, set a budget, and keep private notes that stay on this device.'],
+    ['Stuck on what to buy?', 'Gift ideas picks something from a list based on who it’s for and what you want to spend. Hit “Show me another” until something feels right.'],
+    ['That’s it', 'You can take this tour again any time with “Take the tour” at the bottom of any page.']
+  ],
+  editor: [
+    ['Editor tools', 'You have editor access, so you can add and change lists. The Admin tab is the easiest place to start.'],
+    ['Admin in three steps', 'Pick a name, pick what you want to do, then work on their items. Edit, mark received, and delete are all right there.'],
+    ['Add items fast', 'Paste a product link into Quick add and the card gets started for you. Then fill in the price and the details. Each card shows how many details are still missing.'],
+    ['Import from Amazon', 'Import from Amazon pulls in a whole wishlist at once with the bookmark button. Scroll to the bottom of the Amazon list first so every item loads.'],
+    ['Good to know', 'Edit sizes and allergies adds sizes, favorites, things not to buy, and allergies. It’s worth filling these in for everyone, especially allergies.'],
+    ['Received gifts', 'When someone gets a gift, mark it received. It moves to the Hall of Fame, where it can have a thank-you note and a photo.']
+  ]
+};
+function startTour(kind){
+  const S = TOURS[kind], dlg = $('#tourDlg'); let i = 0;
+  if (dlg.open) return;
+  dlg.onclose = ()=>{ try{ localStorage.setItem('tour_'+kind, '1'); }catch{} };
+  const draw = ()=>{
+    dlg.innerHTML = `<p class="kicker">${kind==='editor'?'Editor tour':'Quick tour'} · ${i+1} of ${S.length}</p><h2>${S[i][0]}</h2><p>${S[i][1]}</p>
+      <p>${i?'<button type="button" class="ghost" id="tb">Back</button> ':''}<button type="button" id="tn">${i===S.length-1?'Done':'Next'}</button> ${i<S.length-1?'<button type="button" class="ghost" id="ts">Skip</button>':''}</p>`;
+    $('#tb')?.addEventListener('click', ()=>{ i--; draw(); });
+    $('#tn').addEventListener('click', ()=>{ if (i===S.length-1) dlg.close(); else { i++; draw(); } });
+    $('#ts')?.addEventListener('click', ()=>dlg.close());
+  };
+  draw(); dlg.showModal();
+}
+function renderStats(){
+  setVars(null);
+  const live = items.filter(i=>!i.received && !i.paused);
+  if (!live.length){ $('#app').innerHTML = '<h1 class="pg">Family stats</h1><p class="lead">Stats show up once the lists have some items on them.</p>'; return; }
+  const by = {}; live.forEach(i=>(by[i.person] = by[i.person]||[]).push(i));
+  const best = fn => PEOPLE.map(p=>({p, v:fn(by[p.id]||[])})).sort((a,b)=>b.v-a.v)[0];
+  const nm = id => PEOPLE.find(x=>x.id===id)?.name || '';
+  const money = v => '$' + Math.round(v).toLocaleString();
+  const tile = (big, label, sub='') => `<div class="stile"><div class="big2">${big}</div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const priced = live.filter(i=>num(i.price)>0).sort((a,b)=>num(b.price)-num(a.price)), t = [];
+  t.push(tile(live.length, 'wishes on the lists', `${PEOPLE.filter(p=>by[p.id]).length} of ${PEOPLE.length} people have started`));
+  const L = best(l=>l.length); t.push(tile(L.v, 'longest list', esc(L.p.name)));
+  const M = best(l=>l.filter(i=>(i.priority||2)===1).length); if (M.v) t.push(tile(M.v, 'most must-haves', esc(M.p.name)));
+  if (priced.length){ const a = priced[0], c = priced[priced.length-1];
+    t.push(tile(money(num(a.price)), 'priciest wish', `${esc(a.title)} · ${esc(nm(a.person))}`));
+    t.push(tile(money(num(c.price)), 'smallest wish', `${esc(c.title)} · ${esc(nm(c.person))}`));
+    t.push(tile(money(priced.reduce((x,i)=>x+num(i.price),0)/priced.length), 'average wish', 'across priced items'));
+    const D = best(l=>l.reduce((x,i)=>x+num(i.price),0)); t.push(tile(money(D.v), 'biggest dreamer', `${esc(D.p.name)}, total list value`)); }
+  const C = best(l=>l.length ? l.filter(i=>i.desc&&i.why&&i.does&&i.subs&&i.image).length/l.length : 0);
+  if (C.v) t.push(tile(Math.round(C.v*100)+'%', 'most complete list', esc(C.p.name)));
+  const hosts = {}; live.forEach(i=>{ try{ const h = new URL(i.link).hostname.replace('www.',''); hosts[h] = (hosts[h]||0)+1; }catch{} });
+  const store = Object.entries(hosts).sort((a,b)=>b[1]-a[1])[0]; if (store) t.push(tile(store[1], 'most popular store', esc(store[0])));
+  if (role){ const cl = live.filter(i=>claims[i.id]);
+    t.push(tile(Math.round(cl.length/live.length*100)+'%', 'of wishes claimed', `${cl.length} of ${live.length}`));
+    const g = cl.filter(i=>(claims[i.id].crew||[]).length).length; if (g) t.push(tile(g, 'group gifts in progress'));
+    const sc = [0,0,0,0,0,0]; cl.forEach(i=>sc[claims[i.id].status||0]++);
+    t.push(tile(sc[5], 'gifts delivered', `${sc[4]} wrapped · ${sc[3]} arrived · ${sc[2]} shipped · ${sc[1]} bought`)); }
+  const got = items.filter(i=>i.received).length; if (got) t.push(tile(got, 'gifts in the Hall of Fame'));
+  const b = nextBday(); t.push(tile(b.n===0?'Today':b.n, b.n===0?'birthday':'days to the next birthday', `${esc(b.p.name)}, ${MON[b.m-1]} ${b.d}`));
+  const now = new Date(); now.setHours(0,0,0,0);
+  t.push(tile(PEOPLE.filter(p=>{ const [m,d] = p.bday.split('-').map(Number); return new Date(now.getFullYear(), m-1, d) > now; }).length, 'more birthdays this year'));
+  const bd = {}; PEOPLE.forEach(p=>(bd[p.bday] = bd[p.bday]||[]).push(p.name)); const sh = Object.entries(bd).filter(e=>e[1].length>1);
+  if (sh.length) t.push(tile(sh.length, 'shared birthday'+(sh.length>1?'s':''), sh.map(([k,v])=>`${MON[+k.slice(0,2)-1]} ${+k.slice(3)}: ${esc(v.join(' and '))}`).join('<br>')));
+  $('#app').innerHTML = `<h1 class="pg">Family stats</h1><p class="lead">Everything here is worked out from the lists as they are right now. Nothing on this page shows who claimed what.</p>
+    ${role ? '' : '<p class="small">Unlock with the family passcode to see claim progress too.</p>'}<div class="statgrid">${t.join('')}</div>`;
 }
 
-let undoStack = [], snap = null;
-function save(noHistory){
-  if (readOnly()) return;
-  if (!noHistory && snap) { undoStack.push(snap); if (undoStack.length > 30) undoStack.shift(); }
-  snap = JSON.stringify(S);
-  dirty = true; persistLocal(); render();
-  if (gh.ok()) { setStatus('Unsynced changes…', 'warn'); clearTimeout(pushTimer); pushTimer = setTimeout(push, 1200); }
-  else setStatus('Saved in this browser only. Add GitHub details in Settings to sync.');
+function render(){
+  renderAuth();
+  const h = location.hash.slice(1);
+  if (h === 'family') return renderFamily();
+  if (h === 'claims') return renderClaims();
+  if (h === 'stats') return renderStats();
+  if (h === 'admin') return renderAdmin();
+  if (h === 'surprise') return renderSurprise();
+  if (h === 'hall') return renderHall();
+  const p = PEOPLE.find(x => x.id === h);
+  p ? renderPerson(p) : renderHome();
 }
 
-/* ---------- photos ---------- */
-let pendingPhoto = null;
-const photoUrl = path => { const c = gh.ok() ? gh.cfg() : publicSource(); return c && path ? `https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch || 'main'}/${path}` : ''; };
-function resizeImage(file, max = 800){
-  return new Promise((res, rej) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
-      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      c.toBlob(b => b ? res(b) : rej(new Error('Could not resize the image')), 'image/jpeg', 0.8);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image')); };
-    img.src = url;
+function renderHome(){
+  setVars(null);
+  $('#app').innerHTML = `${homeBanner()}<section class="intro"><p class="kicker">${bdayLine()}</p>${monthLine()}
+    <h1>Everything we’re hoping for, in one place.</h1>
+    <p class="lead">Birthdays sneak up, and nobody wants to buy the wrong thing. Everyone in the family has a list here with the exact model, why they want it, and a backup in case it’s sold out. We’ve also written down sizes, favorites, and the stuff to steer clear of.</p>
+    <div class="how">
+      <div><b>Look around</b><p>Open the Family tab and browse anyone’s list. You don’t need a password just to look.</p></div>
+      <div><b>Claim it</b><p>Enter the family passcode, then hit “I’ll get this” so nobody doubles up. Big gift? Others can tap “I’m in too” and split it.</p></div>
+      <div><b>Keep it a surprise</b><p>On your own list, you can’t see who claimed what. Everyone else can.</p></div>
+    </div>
+    <p class="small">${daysUntil(1,1)} days until New Year’s.</p></section>`;
+}
+
+let FS = 'bday';
+function renderFamily(){
+  setVars(null);
+  const now = Date.now();
+  const rows = PEOPLE.map(p=>{ const [m,d] = p.bday.split('-').map(Number), all = items.filter(x=>x.person===p.id && !x.received && !x.paused);
+    return {p, m, d, n:daysUntil(m,d), c:all.length, fresh:all.filter(x=>now-(x.updated||0) < 7*864e5).length}; })
+    .sort((a,b)=> FS==='name' ? a.p.name.localeCompare(b.p.name) : a.n-b.n);
+  $('#app').innerHTML = `<p class="kicker">${bdayLine()}</p><h1 class="pg">The family</h1>${timeline()}
+    <p class="sortbar">Sort by <button class="${FS==='bday'?'':'ghost'}" data-sort="bday">Next birthday</button><button class="${FS==='name'?'':'ghost'}" data-sort="name">Name</button></p>
+    <ul class="fam">${rows.map(r=>{ const t = T[r.p.theme];
+      const chips = [`<span class="chip">${r.c} item${r.c===1?'':'s'}</span>`,
+        r.fresh ? `<span class="chip hot">${r.fresh} new</span>` : '',
+        r.n<=30 ? `<span class="chip hot">${r.n===0?'Birthday today':'Birthday in '+r.n+' days'}</span>` : `<span class="chip">${MON[r.m-1].slice(0,3)} ${r.d}</span>`,
+        role==='editor' && !profiles[r.p.id]?.sizes ? '<span class="chip">Needs sizes</span>' : ''].join('');
+      return `<li><a href="#${r.p.id}" style="--c:${t.acc};--tc:#fff"><span class="mono2" style="font-family:${t.font}">${esc(r.p.name[0])}</span>
+        <span><b style="font-family:${t.font}">${esc(r.p.name)}</b><small>${esc(r.p.likes)}</small><span class="chips">${chips}</span></span></a></li>`; }).join('')}</ul>`;
+  $('#app').querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click', ()=>{ FS = b.dataset.sort; render(); }));
+}
+
+const noEmoji = q => String(q||'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').trim();
+const ART = {
+  tactical: (p, n) => `<section class="brief"><div class="top"><span>Mission brief</span><span>Status: awaiting resupply</span></div><div class="main">
+<svg class="target" viewBox="0 0 120 120" role="img" aria-label="Paper target"><circle cx="60" cy="60" r="56" fill="#f1ede0" stroke="#22251c" stroke-width="2.5"/><circle cx="60" cy="60" r="43" fill="#22251c"/><circle cx="60" cy="60" r="31" fill="#f1ede0"/><circle cx="60" cy="60" r="19" fill="#a8752a"/><circle cx="60" cy="60" r="7" fill="#22251c"/>
+<path d="M60 2V118M2 60H118" stroke="#a8752a" stroke-width="1.5" opacity=".7"/><g fill="#111" stroke="#f1ede0" stroke-width="1"><circle cx="66" cy="55" r="2.8"/><circle cx="55" cy="64" r="2.8"/><circle cx="62" cy="68" r="2.8"/></g></svg>
+<div><h1>${esc(p.name)}’s wishlist</h1><dl><dt>Callsign</dt><dd>${esc(p.name)}</dd><dt>Specialties</dt><dd>${esc(p.likes)}</dd><dt>Loadout items</dt><dd>${n}</dd></dl>${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></div></section>`,
+  tools: (p, n) => `<section class="bench"><svg viewBox="0 0 300 130" role="img" aria-label="Pegboard with a hammer, wrench and screwdriver">
+<defs><pattern id="peg" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#b98f58"/><circle cx="8" cy="8" r="2.2" fill="#6e5230"/></pattern></defs><rect width="300" height="130" fill="url(#peg)"/>
+<g transform="rotate(-18 70 65)"><rect x="64" y="30" width="12" height="86" rx="4" fill="#a8743a" stroke="#5a3b17" stroke-width="2"/><rect x="44" y="18" width="54" height="22" rx="3" fill="#8b949e" stroke="#3b4148" stroke-width="2"/><path d="M44 22l-13 7v2l13 6z" fill="#8b949e" stroke="#3b4148" stroke-width="2"/></g>
+<g transform="rotate(22 150 65)"><rect x="144" y="38" width="12" height="84" rx="6" fill="#aab2b9" stroke="#444" stroke-width="2"/><circle cx="150" cy="30" r="18" fill="#aab2b9" stroke="#444" stroke-width="2"/><rect x="143" y="8" width="14" height="22" fill="#b98f58"/></g>
+<g transform="rotate(-8 230 65)"><rect x="228" y="14" width="4" height="48" fill="#c9d1d9" stroke="#444"/><rect x="219" y="60" width="22" height="58" rx="9" fill="#e85d04" stroke="#7a2f00" stroke-width="2"/></g></svg>
+<div class="cap"><h1>${esc(p.name)}’s wishlist</h1><p>Workshop inventory · <b>${n}</b> tool${n===1?'':'s'} on order</p>${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
+  pond: (p, n) => `<section class="pond"><svg viewBox="0 0 300 150" role="img" aria-label="A rubber duck floating on a pond with fish below">
+<rect width="300" height="72" fill="#bfe6f0"/><rect y="72" width="300" height="78" fill="#3d9bb6"/><rect y="104" width="300" height="46" fill="#2a7f9a"/>
+<path d="M0 72q12-5 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+<ellipse cx="238" cy="80" rx="18" ry="5" fill="#4c9a4a"/><ellipse cx="262" cy="86" rx="11" ry="3.5" fill="#5fb05a"/>
+<ellipse cx="150" cy="64" rx="29" ry="16" fill="#ffd23f" stroke="#e0a500" stroke-width="2"/><circle cx="173" cy="44" r="12" fill="#ffd23f" stroke="#e0a500" stroke-width="2"/><ellipse cx="187" cy="47" rx="8" ry="3.5" fill="#f97316"/><circle cx="176" cy="41" r="2.2" fill="#123a44"/><path d="M130 62q14 8 28-2" fill="none" stroke="#e0a500" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M112 74q9-6 19 0t19 0 19 0 19 0 19 0v10H112z" fill="#3d9bb6" opacity=".92"/><ellipse cx="150" cy="77" rx="44" ry="4" fill="none" stroke="#fff" stroke-opacity=".55"/>
+<g><ellipse cx="86" cy="116" rx="19" ry="9" fill="#f08a24"/><path d="M68 116l-13-9v18z" fill="#f08a24"/><circle cx="97" cy="113" r="2" fill="#123a44"/></g>
+<g><ellipse cx="214" cy="130" rx="14" ry="6.5" fill="#f4c542"/><path d="M200 130l-10-7v14z" fill="#f4c542"/><circle cx="222" cy="128" r="1.6" fill="#123a44"/></g>
+<g fill="none" stroke="#fff" stroke-opacity=".6"><circle cx="108" cy="104" r="3"/><circle cx="112" cy="94" r="2"/><circle cx="196" cy="118" r="2.5"/></g></svg>
+<div class="cap"><h1>${esc(p.name)}’s wishlist</h1><p>${esc(p.likes)}</p><p><b>Catches so far:</b> ${n}</p>${p.quote?`<p class="verse">${esc(noEmoji(p.quote))}</p>`:''}</div></section>`,
+  cartoon: (p, n) => `<section class="toon"><svg class="hotdog" viewBox="0 0 160 80" role="img" aria-label="Hot dog with mustard">
+<rect x="8" y="30" width="144" height="34" rx="17" fill="#e8a24a" stroke="#111" stroke-width="4"/><rect x="2" y="26" width="156" height="24" rx="12" fill="#c8402a" stroke="#111" stroke-width="4"/>
+<path d="M20 38l10-8 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-16 10 16 10-8" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 44h132a14 14 0 010 24H14a14 14 0 010-24z" fill="#f2b35e" stroke="#111" stroke-width="4"/></svg>
+<div><div class="plate"><p class="kicker">Now showing</p><h1>${esc(p.name)}’s wishlist</h1></div>${p.quote?`<p class="bubble">${esc(noEmoji(p.quote))}</p>`:''}<p><b>${n}</b> item${n===1?'':'s'} in the feature presentation</p></div></section>`,
+  garden: (p, n) => `<section class="recipe"><svg class="bloom" viewBox="0 0 160 150" role="img" aria-label="A daisy and a wooden spoon">
+<g transform="rotate(28 112 80)"><rect x="107" y="58" width="9" height="82" rx="4.5" fill="#c58b4e"/><ellipse cx="111" cy="46" rx="15" ry="22" fill="#d9a066"/></g>
+<path d="M60 84c-2 22 2 40 0 58" stroke="#4c8a4a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="116" rx="14" ry="6" transform="rotate(-30 44 116)" fill="#6aa862"/>
+<g transform="translate(60 58)" fill="#fff" stroke="#b8405e" stroke-width="2.5"><ellipse cy="-24" rx="9" ry="17"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(45)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(90)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(135)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(180)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(225)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(270)"/><ellipse cy="-24" rx="9" ry="17" transform="rotate(315)"/><circle r="11" fill="#f2b134" stroke="#c98a12"/></g></svg>
+<div><p class="kicker">From the kitchen of</p><h1>${esc(p.name)}</h1><p><b>Recipe for:</b> a very good gift</p><p><b>Ingredients:</b> ${n} item${n===1?'':'s'}</p><p><b>Serves:</b> one happy ${esc(p.name)}</p>${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
+  scripture: (p, n) => `<section class="page-book"><svg class="book" viewBox="0 0 160 110" role="img" aria-label="Open book with a ribbon bookmark">
+<path d="M6 20v76c22-8 52-8 74 4 22-12 52-12 74-4V20" fill="#7a4a1e" stroke="#5a3514" stroke-width="3" stroke-linejoin="round"/>
+<path d="M80 20C60 8 30 8 12 16v74c20-8 48-8 68 4z" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.5"/><path d="M80 20C100 8 130 8 148 16v74c-20-8-48-8-68 4z" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.5"/>
+<path d="M80 20v74M24 32q22-6 42 2M24 44q22-6 42 2M24 56q22-6 42 2M24 68q22-6 42 2M94 34q20-8 42-2M94 46q20-8 42-2M94 58q20-8 42-2M94 70q20-8 42-2" stroke="#c9b48a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M104 18v44l6-6 6 6V20" fill="#9b2c2c" stroke="#6e1d1d" stroke-width="1.5"/></svg>
+<h1>${esc(p.name)}’s wishlist</h1>
+<svg class="rule" viewBox="0 0 200 12" aria-hidden="true"><path d="M0 6H84M116 6H200" stroke="#8a6a3a" stroke-width="1.5"/><path d="M100 0l6 6-6 6-6-6z" fill="#8a6a3a"/></svg>
+<p class="verse">${esc(p.quote || T[p.theme].verse)}</p><p class="small">${n} wish${n===1?'':'es'} recorded</p></section>`,
+  dogs: (p, n) => `<section class="collar"><svg class="dogtag" viewBox="0 0 150 170" role="img" aria-label="Dog collar with a name tag">
+<rect x="0" y="6" width="150" height="22" rx="4" fill="#c0392b"/><path d="M6 17H144" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="75" cy="38" r="9" fill="none" stroke="#8a8a8a" stroke-width="3.5"/>
+<circle cx="75" cy="106" r="54" fill="#f4c542" stroke="#b8860b" stroke-width="4"/><circle cx="75" cy="62" r="5" fill="#f2c27b" stroke="#b8860b" stroke-width="2"/>
+<g stroke="#8c4f1f" stroke-width="3"><rect x="45" y="94" width="60" height="14" rx="7"/><circle cx="46" cy="92" r="8"/><circle cx="46" cy="110" r="8"/><circle cx="104" cy="92" r="8"/><circle cx="104" cy="110" r="8"/></g>
+<g fill="#fff"><rect x="45" y="94" width="60" height="14" rx="7"/><circle cx="46" cy="92" r="8"/><circle cx="46" cy="110" r="8"/><circle cx="104" cy="92" r="8"/><circle cx="104" cy="110" r="8"/></g>
+<g font-family="Fredoka,sans-serif" font-weight="700" fill="#8c4f1f" text-anchor="middle"><text x="75" y="82" font-size="11" letter-spacing="1.5">DOG PERSON</text><text x="75" y="140" font-size="17">${esc(p.name.toUpperCase())}</text></g></svg>
+<div><p class="kicker">Good dog department</p><h1>${esc(p.name)}’s wishlist</h1><p><b>Treats requested:</b> ${n}</p>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
+  polar: (p, n) => `<section class="floe"><svg class="bear" viewBox="0 0 140 140" role="img" aria-label="Polar bear on an ice floe">
+<ellipse cx="70" cy="126" rx="60" ry="11" fill="#bfe0f7"/><g stroke="#16324a" stroke-width="3">
+<circle cx="36" cy="40" r="15" fill="#fff"/><circle cx="104" cy="40" r="15" fill="#fff"/><circle cx="36" cy="41" r="6" fill="#cfe6f7" stroke="none"/><circle cx="104" cy="41" r="6" fill="#cfe6f7" stroke="none"/>
+<ellipse cx="70" cy="74" rx="48" ry="42" fill="#fff"/><ellipse cx="70" cy="90" rx="21" ry="15" fill="#eef7ff"/></g>
+<ellipse cx="70" cy="81" rx="8" ry="5.5" fill="#16324a"/><path d="M70 86v7M61 95q9 7 18 0" stroke="#16324a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="50" cy="65" r="4.5" fill="#16324a"/><circle cx="90" cy="65" r="4.5" fill="#16324a"/></svg>
+<div><p class="kicker">Expedition log</p><h1>${esc(p.name)}’s wishlist</h1><p><b>Location:</b> somewhere very cold</p><p><b>Wishes logged:</b> ${n}</p>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
+  rpg: (p, n) => `<section class="quest"><svg class="d20" viewBox="0 0 120 120" role="img" aria-label="Twenty-sided die">
+<polygon points="60,6 108,34 108,86 60,114 12,86 12,34" fill="#7b2cbf" stroke="#e0b040" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="60,26 90,78 30,78" fill="#9b4de0" stroke="#e0b040" stroke-width="3" stroke-linejoin="round"/>
+<path d="M60 26V6M90 78L108 86M90 78L108 34M30 78L12 86M30 78L12 34M30 78L60 114M90 78L60 114" stroke="#e0b040" stroke-width="2.5" fill="none"/>
+<text x="60" y="68" text-anchor="middle" font-family="Cinzel,serif" font-size="20" font-weight="700" fill="#fff">20</text></svg>
+<div><p class="kicker">Quest board</p><h1>${esc(p.name)}’s wishlist</h1><p class="stats"><b>Quests posted:</b> ${n}</p><p class="stats"><b>Reward:</b> one very happy adventurer</p>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div></section>`,
+  math: (p, n) => `<section class="notebook"><div><p class="kicker">Problem set</p><h1>${esc(p.name)}’s wishlist</h1>
+<p class="thm"><b>Theorem.</b> ${esc(p.name)} has ${n} thing${n===1?'':'s'} worth buying.</p>
+<p class="thm"><b>Proof.</b> See below. <span class="qed">∎</span></p>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div>
+<svg class="graph" viewBox="0 0 170 140" role="img" aria-label="Graph with a parabola and a right triangle">
+<path d="M12 122H162M22 132V8" stroke="#1d2b53" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M158 118l5 4-5 4M18 12l4-5 4 5" stroke="#1d2b53" stroke-width="2" fill="none"/>
+<path d="M36 24Q82 150 128 24" stroke="#d1495b" stroke-width="3" fill="none"/>
+<polygon points="40,114 100,114 100,76" fill="#3a6ea522" stroke="#3a6ea5" stroke-width="2"/><path d="M92 114v-8h8" stroke="#3a6ea5" stroke-width="1.5" fill="none"/>
+<g fill="#1d2b53" font-family="Lora,serif" font-style="italic" font-size="13"><text x="66" y="110">a</text><text x="104" y="98">b</text><text x="62" y="86">c</text><text x="130" y="48" font-size="22" font-style="normal">π</text></g></svg></section>`,
+  tech: (p, n) => `<section class="term-wrap"><div class="term"><div class="bar"><i></i><i></i><i></i><span>${p.id}@family: ~/wishlist</span></div>
+<pre><b>$</b> whoami
+${p.id}
+<b>$</b> cat about.txt
+${esc(p.likes)}
+<b>$</b> ls items | wc -l
+${n}
+<b>$</b> fortune
+${esc(p.quote||'')}
+<b>$</b> <span class="cur"></span></pre></div>
+<svg class="rig" viewBox="0 0 160 200" role="img" aria-label="Illustration of a gaming PC"><defs><linearGradient id="rgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b6b"/><stop offset=".25" stop-color="#ffd23f"/><stop offset=".5" stop-color="#3fff8b"/><stop offset=".75" stop-color="#3fb7ff"/><stop offset="1" stop-color="#b13bff"/></linearGradient>
+<g id="fan"><circle r="18" fill="#0d1117" stroke="url(#rgb)" stroke-width="3"/><circle r="4" fill="#7b5cff"/><path d="M0-14 3-4M14 0 4 3M0 14-3 4M-14 0-4-3" stroke="#7b5cff" stroke-width="3" stroke-linecap="round"/></g></defs>
+<rect x="20" y="8" width="120" height="184" rx="8" fill="#161b22" stroke="#7b5cff" stroke-width="2"/><rect x="30" y="18" width="100" height="164" rx="4" fill="#0d1117" stroke="#30363d"/>
+<use href="#fan" x="56" y="52"/><use href="#fan" x="56" y="100"/><use href="#fan" x="56" y="148"/>
+<rect x="84" y="96" width="38" height="16" rx="2" fill="#21262d" stroke="url(#rgb)"/><circle cx="96" cy="104" r="5" fill="none" stroke="#3fb950"/><circle cx="110" cy="104" r="5" fill="none" stroke="#3fb950"/>
+<path d="M88 40h30l6 6v30M88 130h26l8 8v30" fill="none" stroke="#7b5cff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="118" cy="40" r="2.5" fill="#3fb950"/></svg></section>`,
+  vet: (p, n) => `<section class="chart"><div><p class="kicker">Patient chart</p><h1>${esc(p.name)}’s wishlist</h1>
+<dl><dt>Patient</dt><dd>${esc(p.name)}</dd><dt>Species</dt><dd>Human</dd><dt>Occupation</dt><dd>Veterinarian</dd><dt>Open requests</dt><dd>${n}</dd></dl>
+${p.quote?`<p class="verse">${esc(p.quote)}</p>`:''}</div>
+<svg class="pawart" viewBox="0 0 120 120" role="img" aria-label="Stethoscope illustration"><path d="M28 12v34a22 22 0 0044 0V12M50 68v14a20 20 0 0040 0V72" fill="none" stroke="#1b8a7e" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="10" r="5" fill="#1b8a7e"/><circle cx="72" cy="10" r="5" fill="#1b8a7e"/><circle cx="90" cy="62" r="10" fill="#fff" stroke="#1b8a7e" stroke-width="5"/></svg></section>`
+};
+
+function renderPerson(p){
+  const t = T[p.theme]; setVars(t);
+  const own = me === p.name, pr = profiles[p.id] || {}, count = items.filter(i=>i.person===p.id && !i.received).length;
+  const rows = [['Sizes',pr.sizes],['Favorites',pr.favorites],['Please don’t buy',pr.avoid],['Allergies',pr.allergies]].filter(r=>r[1]);
+  $('#app').innerHTML = `
+    ${bdayBanner(p)}${ART[p.theme] ? ART[p.theme](p, count) : `<section class="phead"><h1>${esc(p.name)}’s wishlist</h1><div>${esc(p.likes)}</div>${(p.quote||t.verse)?`<p class="verse">${esc(p.quote||t.verse)}</p>`:''}</section>`}
+    ${role==='editor'?`<p class="eb"><input id="qa" type="url" placeholder="Paste a link to quick add"> <button id="qab">Quick add</button><br><button id="add">Add item</button> <button id="imp" class="ghost">Import from Amazon</button> <button id="prof" class="ghost">Edit info</button></p>`:''}
+    ${rows.length?`<details class="know"><summary>Good to know</summary><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></details>`:''}
+    <div class="filters">
+      <label>Search<input id="fq" type="search" placeholder="Search this list" value="${esc(F.q)}"></label>
+      <label>Priority<select id="fp">${opt(PRI_O,F.pri)}</select></label>
+      <label>Price<select id="fm">${opt(MAX_O,F.max)}</select></label>
+      ${role&&!own?`<label class="chk"><input type="checkbox" id="ff" ${F.free?'checked':''}> Unclaimed only</label>`:''}
+    <button class="ghost" id="prt">Print list</button></div><div id="plist"></div>`;
+  drawList(p, own);
+  $('#add')?.addEventListener('click', ()=>openItem(null, p.id));
+  $('#qab')?.addEventListener('click', ()=>quickAdd(p.id, $('#qa')));
+  $('#imp')?.addEventListener('click', ()=>{ impFor = p.id; $('#impErr').textContent=''; impDlg.showModal(); });
+  $('#prof')?.addEventListener('click', ()=>openProfile(p.id));
+  $('#prt').addEventListener('click', ()=>print());
+  $('#fq').addEventListener('input', e=>{ F.q = e.target.value; drawList(p, own); });
+  $('#fp').addEventListener('change', e=>{ F.pri = e.target.value; drawList(p, own); });
+  $('#fm').addEventListener('change', e=>{ F.max = e.target.value; drawList(p, own); });
+  $('#ff')?.addEventListener('change', e=>{ F.free = e.target.checked; drawList(p, own); });
+}
+
+function drawList(p, own){
+  const k = F.q.toLowerCase(), all = items.filter(i=>i.person===p.id);
+  const list = all.filter(i=>!i.received && (!i.paused || role==='editor') && (!k || (i.title+' '+(i.desc||'')).toLowerCase().includes(k))
+    && (F.pri==='0' || String(i.priority||2)===F.pri) && fits(i, +F.max) && (!F.free || !claims[i.id]))
+    .sort((a,b)=>(a.priority||2)-(b.priority||2));
+  const got = all.filter(i=>i.received);
+  $('#plist').innerHTML = (list.length ? `<div class="grid">${list.map(i=>card(i,own)).join('')}</div>`
+    : `<p class="empty">${all.length ? 'Nothing matches those filters.' : (EMPTY[p.theme]||'Nothing here yet.').replace('{n}',p.name)}${role==='editor'&&!all.length?' Use “Add item” or the Amazon import to get this list started.':''}</p>`)
+    + (got.length ? `<details class="got"><summary>Already received (${got.length})</summary><div class="grid">${got.map(i=>card(i,own)).join('')}</div></details>` : '');
+  $('#plist').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, p.id)));
+}
+
+const ST = ['Not bought','Bought','Shipped','Arrived','Wrapped','Gifted'];
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99';
+  c.width = innerWidth; c.height = innerHeight; document.body.append(c);
+  const x = c.getContext('2d'), cols = ['#e63946','#f4a261','#2a9d8f','#457b9d','#ffd23f','#9b5de5'];
+  const ps = Array.from({length:140}, ()=>({x:Math.random()*c.width, y:-20-Math.random()*c.height*.5, vx:(Math.random()-.5)*4, vy:2+Math.random()*4, r:4+Math.random()*5, c:cols[Math.random()*6|0], a:Math.random()*6}));
+  let f = 0; (function t(){ x.clearRect(0,0,c.width,c.height);
+    ps.forEach(q=>{ q.x+=q.vx; q.y+=q.vy; q.a+=.1; x.fillStyle=q.c; x.save(); x.translate(q.x,q.y); x.rotate(q.a); x.fillRect(-q.r,-q.r/2,q.r*2,q.r); x.restore(); });
+    ++f < 160 ? requestAnimationFrame(t) : c.remove(); })();
+}
+function renderClaims(){
+  setVars(null);
+  if (!role){ $('#app').innerHTML = `<h1 class="pg">My claims</h1><p class="lead">Enter the family passcode (top right) to see what you’ve signed up to buy.</p>`; return; }
+  const mine = items.filter(i=>{ const c = claims[i.id]; return c && (c.by===me || (c.crew||[]).includes(me)) && !i.received; });
+  const share = i => num(i.price)/(1+(claims[i.id].crew||[]).length);
+  const spent = mine.reduce((t,i)=>t+share(i), 0), budget = +localStorage.getItem('budget') || 0;
+  const prog = mine.length ? mine.reduce((t,i)=>t+(claims[i.id].status||0), 0)/(mine.length*5)*100 : 0;
+  $('#app').innerHTML = `<h1 class="pg">My claims</h1>` + (mine.length ? `
+    <div class="panel"><label>My budget $<input id="bud" type="number" min="0" step="5" value="${budget||''}" placeholder="optional"></label>
+      <p class="small">Planned spending: $${spent.toFixed(2)}${budget?` of $${budget} · ${spent>budget?'$'+(spent-budget).toFixed(2)+' over':'$'+(budget-spent).toFixed(2)+' left'}`:''} (group gifts count as your share)</p>
+      ${budget?`<div class="bar2 ${spent>budget?'over':''}"><i style="width:${Math.min(100,spent/budget*100)}%"></i></div>`:''}
+      <p class="small">Overall progress: ${Math.round(prog)}%</p><div class="bar2"><i style="width:${prog}%"></i></div></div>
+    <ul class="claimlist">${mine.map(i=>{ const c = claims[i.id], st = c.status||0, who = PEOPLE.find(x=>x.id===i.person);
+      return `<li class="cl"><div class="top2"><span><b>${esc(i.title)}</b><br><small>For ${esc(who?.name)}${i.price?' · '+esc(i.price):''}${(c.crew||[]).length?' · group gift':''}</small></span>
+        <span>${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a> `:''}<button class="ghost" data-act="${c.by===me?'unclaim':'leave'}" data-id="${i.id}">${c.by===me?'Unclaim':'Leave group'}</button></span></div>
+        <div class="stat"><select data-st="${i.id}" aria-label="Status">${ST.map((l,k)=>`<option value="${k}" ${k===st?'selected':''}>${l}</option>`).join('')}</select><div class="bar2"><i style="width:${st/5*100}%"></i></div></div>
+        <input class="note" data-note="${i.id}" placeholder="Private note (stays on this device)" value="${esc(localStorage.getItem('note:'+i.id)||'')}"></li>`; }).join('')}</ul>`
+    : `<p class="lead">You haven’t claimed anything yet. Browse the Family tab, or try Gift ideas if you’re stuck.</p>`);
+  const A = $('#app');
+  A.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id)));
+  A.querySelectorAll('[data-st]').forEach(sel=>sel.addEventListener('change', async ()=>{
+    const v = +sel.value; try{ await updateDoc(doc(db,'claims',sel.dataset.st), {status:v}); if (v===5) confetti(); }catch(e){ alert('That didn’t save: ' + e.message); } }));
+  A.querySelectorAll('[data-note]').forEach(inp=>inp.addEventListener('input', ()=>{ try{ localStorage.setItem('note:'+inp.dataset.note, inp.value); }catch{} }));
+  $('#bud')?.addEventListener('change', e=>{ try{ localStorage.setItem('budget', e.target.value); }catch{} render(); });
+}
+
+function renderSurprise(){
+  setVars(null);
+  $('#app').innerHTML = `<h1 class="pg">Need a gift idea?</h1>
+    <p class="lead">Tell us who it’s for and what you can spend, and we’ll pull something from their list.</p>
+    <div class="filters">
+      <label>Who is it for?<select id="sw"><option value="any">Anyone in the family</option><option value="next" ${S.who==='next'?'selected':''}>Whoever’s birthday is next</option>${PEOPLE.map(p=>`<option value="${p.id}" ${S.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>Most I can spend<select id="sm">${opt(SP_MAX,S.max)}</select></label>
+      <label>Pick from<select id="sp">${opt(SP_PRI,S.pri)}</select></label>
+      ${role?`<label class="chk"><input type="checkbox" id="sf" ${S.free?'checked':''}> Skip anything already claimed</label>`:''}
+      <button id="go">Find me a gift</button></div><div id="pick"></div>`;
+  $('#go').addEventListener('click', ()=>{
+    S.who = $('#sw').value; S.max = $('#sm').value; S.pri = $('#sp').value; S.free = $('#sf') ? $('#sf').checked : false;
+    const target = S.who==='next' ? nextBday().p.id : S.who;
+    let pool = items.filter(i=>!i.received && !i.paused && (target==='any' ? PEOPLE.find(x=>x.id===i.person)?.name !== me : i.person===target)
+      && fits(i, +S.max) && (S.pri==='0' || (i.priority||2) <= +S.pri) && (!S.free || !claims[i.id]));
+    if (pool.length > 1) pool = pool.filter(i=>i.id !== S.pick);
+    S.none = !pool.length; S.pick = pool.length ? pool[Math.floor(Math.random()*pool.length)].id : null;
+    showPick();
   });
+  showPick();
 }
-const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
-async function uploadPhoto(b64){
-  const c = gh.cfg(), path = 'photos/' + uid() + '.jpg';
-  const r = await fetch(gh.urlFor(path), {method:'PUT', headers:Object.assign({'Content-Type':'application/json'}, gh.headers()), body:JSON.stringify({message:'Add photo', content:b64, branch:c.branch || 'main'})});
-  if (!r.ok) throw new Error('GitHub error ' + r.status);
-  return path;
-}
-async function deletePhoto(path){
-  if (!path || !gh.ok()) return;
-  try {
-    const c = gh.cfg(), u = gh.urlFor(path), br = c.branch || 'main';
-    const g = await fetch(u + '?ref=' + encodeURIComponent(br), {headers:gh.headers(), cache:'no-store'});
-    if (!g.ok) return;
-    const j = await g.json();
-    await fetch(u, {method:'DELETE', headers:Object.assign({'Content-Type':'application/json'}, gh.headers()), body:JSON.stringify({message:'Remove photo', sha:j.sha, branch:br})});
-  } catch (e) { /* best effort */ }
+function showPick(){
+  const el = $('#pick'); if (!el) return;
+  const i = items.find(x=>x.id===S.pick);
+  if (S.none){ el.innerHTML = '<p class="empty">Nothing on those lists fits. Try a higher budget or a different person.</p>'; return; }
+  if (!i){ el.innerHTML = ''; return; }
+  const p = PEOPLE.find(x=>x.id===i.person);
+  el.innerHTML = `<p class="kicker">From ${esc(p?.name)}’s list</p><div class="grid one">${card(i, me===p?.name)}</div><p><button class="ghost" id="go2">Show me another</button></p>`;
+  $('#go2').addEventListener('click', ()=>$('#go').click());
+  el.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>act(b.dataset.act, b.dataset.id, i.person)));
 }
 
-/* ---------- stats ---------- */
-function stats(yr){
-  yr = yr || '';
-  const inY = d => !yr || (d || '').slice(0, 4) === yr;
-  const st = {spent:0, gross:0, fees:0, shipOut:0, net:0, profit:0, soldBasis:0, soldCount:0, daysSum:0, invCost:0, invCount:0, stale:[], cashRec:0, parts:0, listed:0, listedValue:0, overhead:0};
-  const sd = S.settings.staleDays;
-  for (const it of S.items) {
-    if (it.acquiredVia !== 'trade' && inY(it.buyDate)) st.spent += baseCost(it);
-    for (const p of it.parts || []) if (inY(p.date)) { st.spent += num(p.amount); st.parts += num(p.amount); }
-    if (it.status === 'sold' && it.sale) {
-      if (inY(it.sale.date)) {
-        const s = it.sale;
-        st.gross += num(s.price); st.fees += num(s.fee); st.shipOut += num(s.shipCost);
-        st.net += saleNet(s); st.profit += itemProfit(it); st.soldBasis += basis(it); st.soldCount++;
-        st.daysSum += Math.max(0, daysBetween(it.buyDate, s.date));
-      }
-    } else if (it.status === 'stock') {
-      st.invCost += basis(it); st.invCount++;
-      if (it.listing) { st.listed++; st.listedValue += num(it.listing.price); }
-      if (staleAge(it) > sd) st.stale.push(it);
+const MISSL = {image:'photo', desc:'description', why:'why', does:'what it does', subs:'substitutes'};
+function moreBlock(i){
+  const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
+  const inner = (i.image?`<img src="${esc(i.image)}" alt="${esc(i.title)}" loading="lazy">`:'') + (i.desc?`<p>${esc(i.desc)}</p>`:'')
+    + sec('Why I want it',i.why) + sec('What it’ll do for me',i.does) + sec('Substitutes',i.subs);
+  const miss = role==='editor' ? Object.keys(MISSL).filter(k=>!i[k]) : [];
+  if (!inner && !miss.length) return '';
+  return `<details class="more"><summary>Details${miss.length?` · ${miss.length} missing`:''}</summary>${inner}${miss.length?`<p class="miss">Still needs: ${miss.map(k=>MISSL[k]).join(', ')}</p>`:''}</details>`;
+}
+
+function card(i, own){
+  const c = claims[i.id];
+  let claimBtn = '';
+  if (role && !own && !i.received){
+    if (!c) claimBtn = `<button data-act="claim" data-id="${i.id}">I’ll get this</button>`;
+    else {
+      const crew = c.crew || [], n = crew.length;
+      const who = `<span>Claimed by ${esc(c.by)}${n?` + ${n} other${n>1?'s':''}`:''}</span>`;
+      claimBtn = who + (c.by === me ? `<button class="ghost" data-act="unclaim" data-id="${i.id}">Unclaim</button>`
+        : crew.includes(me) ? `<button class="ghost" data-act="leave" data-id="${i.id}">Leave group</button>`
+        : `<button data-act="join" data-id="${i.id}">I’m in too</button>`);
     }
   }
-  for (const t of S.trades) if (inY(t.date)) { st.spent += num(t.cashPaid) + num(t.extra); st.cashRec += num(t.cashReceived); }
-  st.overhead = S.expenses.filter(e => inY(e.date)).reduce((a, e) => a + num(e.amount), 0);
-  st.cashFlow = st.net + st.cashRec - st.spent - st.overhead;
-  st.netProfit = st.profit - st.overhead;
-  st.roi = st.soldBasis > 0 ? st.profit / st.soldBasis * 100 : 0;
-  st.avgDays = st.soldCount ? st.daysSum / st.soldCount : 0;
-  return st;
+  const sec = (l,v) => v ? `<p><b>${l}:</b> ${esc(v)}</p>` : '';
+  return `<article class="card ${c && !own && c.by!==me ? 'taken':''}">
+    <div class="cb"><h3>${esc(i.title)}</h3>
+      <div class="meta"><span class="tag" data-p="${i.priority||2}">${(LBL[curTheme]||PRI)[i.priority||2]}</span>${i.price?`<span class="price">${esc(i.price)}</span>`:''}${i.paused?'<span class="tag grp">Hidden for now</span>':''}${i.group?`<span class="tag grp">Better as a group gift</span>`:''}</div>
+      ${moreBlock(i)}
+      <div class="row">${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">View item</a>`:''}${claimBtn}${rxBtns(i,own)}
+      ${role==='editor'?`<button class="ghost" data-act="edit" data-id="${i.id}">Edit</button><button class="ghost" data-act="del" data-id="${i.id}">Delete</button>`:''}</div>
+    </div></article>`;
 }
 
-/* ---------- views ---------- */
-const TABS = [['dash','Dashboard'],['inv','Inventory'],['trades','Trades'],['expenses','Expenses'],['reports','Reports'],['tax','Tax'],['settings','Settings']];
-function renderNav(){
-  const ro = readOnly();
-  $('#nav').innerHTML = TABS.filter(([k]) => !(ro && k === 'settings')).map(([k, l]) => `<button class="${view === k ? 'on' : ''}" data-act="tab" data-v="${k}">${l}</button>`).join('')
-    + (ro ? `<button class="${view === 'settings' ? 'on' : ''}" data-act="tab" data-v="settings">Owner sign-in</button>` : '');
-}
-function roBanner(){
-  if (!readOnly()) return '';
-  return `<div class="card" style="padding:10px 14px"><b>Read-only view.</b> You can look around but not change anything.${gh.ok() ? ' <span class="muted">(Preview mode: open the normal link to edit.)</span>' : ' <span class="muted">Owner? Use "Owner sign-in" above.</span>'}</div>`;
-}
-function render(){ document.body.classList.toggle('ro', readOnly()); renderNav(); { const ub = $('#undoBtn'); if (ub) ub.disabled = !undoStack.length; } $('#app').innerHTML = roBanner() + ({dash:viewDash, inv:viewInv, trades:viewTrades, expenses:viewExpenses, reports:viewReports, tax:viewTax, settings:(readOnly() ? viewSignin : viewSettings)})[view](); }
-
-function stat(l, v, s, c){ return `<div class="stat"><div class="l">${l}</div><div class="v ${c || ''}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`; }
-
-function viewDash(){
-  const t = stats(repYear);
-  const stale = t.stale.sort((a, b) => staleRef(a).localeCompare(staleRef(b)));
-  return `
-  ${yearSelect()}<div class="grid">
-    ${stat('Total spent', money(t.spent), 'purchases + repairs + trade cash')}
-    ${stat('Net profit', money(t.netProfit), 'after ' + money(t.overhead) + ' in other expenses', cls(t.netProfit))}
-    ${stat('Inventory at cost', money(t.invCost), t.invCount + ' item' + (t.invCount === 1 ? '' : 's') + ' in stock' + (repYear ? ' right now' : ''))}
-    ${stat('Net cash flow', money(t.cashFlow), (repYear ? 'cash in − cash out in this period' : 'cash in − cash out. Plus inventory = net profit'), cls(t.cashFlow))}
-  </div>
-  <div class="grid">
-    ${stat('Item profit', money(t.profit), t.soldCount + ' sold · ROI ' + t.roi.toFixed(1) + '%', cls(t.profit))}
-    ${stat('Other expenses', money(t.overhead), 'BBs, gas, supplies, etc.')}
-    ${stat('Repairs & upgrades', money(t.parts), 'added to item costs')}
-    ${stat('Listed now', t.listed + ' item' + (t.listed === 1 ? '' : 's'), money(t.listedValue) + ' asking')}
-  </div>
-  <div class="grid">
-    ${stat('Gross sales', money(t.gross), 'item prices, before fees')}
-    ${stat('Platform fees', money(t.fees))}
-    ${stat('Extra shipping you paid', money(t.shipOut), 'out of pocket, beyond what buyers paid')}
-    ${stat('Avg days to sell', t.soldCount ? t.avgDays.toFixed(1) : '–')}
-  </div>
-  <div class="card"><h2>Profit by month <span class="muted sm" style="font-weight:400">(items sold, before expenses)</span></h2>${barChart(monthlyProfit(), repYear)}</div>
-  <div class="card"><h2>Cash flow by month <span class="muted sm" style="font-weight:400">(money in minus money out, including expenses)</span></h2>${barChart(monthlyCash(), repYear)}</div>
-  <div class="card"><h2>Stale inventory <span class="muted" style="font-weight:400">(more than ${S.settings.staleDays} days since listed, or since bought if not listed)</span></h2>
-    ${stale.length ? `<div class="tablewrap"><table><tr><th>Item</th><th class="n">Cost</th><th class="n">Days held</th><th class="editonly"></th></tr>
-      ${stale.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${money(basis(i))}</td><td class="n">${staleAge(i)}</td><td class="n editonly"><button class="ghost small" data-act="sell" data-id="${i.id}">Sell</button></td></tr>`).join('')}
-    </table></div>` : '<div class="empty">Nothing stale. Everything is moving.</div>'}
-  </div>`;
+async function act(a, id, pid){
+  try{
+    if (a==='claim') await setDoc(doc(db,'claims',id), {by: me});
+    if (a==='unclaim'){ const c = claims[id], crew = c?.crew || [];
+      crew.length ? await setDoc(doc(db,'claims',id), {by: crew[0], crew: crew.slice(1)}) : await deleteDoc(doc(db,'claims',id)); }
+    if (a==='recv'){ const it = items.find(x=>x.id===id); await updateDoc(doc(db,'items',id), {received: !it.received, updated: Date.now()}); }
+    if (a==='like' || a==='have'){ const L = reacts[id]?.[a] || []; await setDoc(doc(db,'reactions',id), {[a]: L.includes(me) ? arrayRemove(me) : arrayUnion(me)}, {merge:true}); }
+    if (a==='join') await updateDoc(doc(db,'claims',id), {crew: arrayUnion(me)});
+    if (a==='leave') await updateDoc(doc(db,'claims',id), {crew: arrayRemove(me)});
+    if (a==='edit') openItem(items.find(i=>i.id===id), pid);
+    if (a==='del' && confirm('Delete this item?')) await deleteDoc(doc(db,'items',id));
+  }catch(e){ alert('That didn’t save: ' + e.message); }
 }
 
-function allYears(){
-  const ys = new Set([String(new Date().getFullYear())]);
-  const add = d => { if (d && /^\d{4}/.test(d)) ys.add(d.slice(0, 4)); };
-  S.items.forEach(i => { add(i.buyDate); if (i.sale) add(i.sale.date); (i.parts || []).forEach(p => add(p.date)); });
-  S.trades.forEach(t => add(t.date)); S.expenses.forEach(e => add(e.date));
-  return [...ys].sort().reverse();
+function openItem(item, pid){
+  editing = {id: item?.id, pid};
+  const f = $('#itemForm'); f.reset();
+  $('#itemTitle').textContent = item ? 'Edit item' : 'Add item';
+  if (item) for (const k of ['title','link','image','price','priority','desc','why','does','subs','note','photo']) f.elements[k].value = item[k] ?? '';
+  f.elements.received.checked = !!item?.received;
+  f.elements.group.checked = !!item?.group; f.elements.paused.checked = !!item?.paused;
+  itemDlg.showModal();
 }
-function yearSelect(){
-  return `<div class="toolbar"><span class="muted">Period:</span><select id="fYear"><option value="">All time</option>${allYears().map(y => `<option ${y === repYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>`;
+
+$('#itemForm').addEventListener('submit', async e=>{
+  const f = e.target, data = {person: editing.pid};
+  for (const k of ['title','link','image','price','desc','why','does','subs','note','photo']) data[k] = f.elements[k].value.trim();
+  data.priority = Number(f.elements.priority.value);
+  data.received = f.elements.received.checked; data.group = f.elements.group.checked; data.paused = f.elements.paused.checked; data.updated = Date.now();
+  try{ editing.id ? await updateDoc(doc(db,'items',editing.id), data) : await addDoc(collection(db,'items'), data); }
+  catch(err){ alert('That didn’t save: ' + err.message); }
+});
+
+function renderHall(){
+  setVars(null);
+  const got = items.filter(i=>i.received);
+  $('#app').innerHTML = `<h1 class="pg">Hall of Fame</h1><p class="lead">Gifts that found their people.</p>
+    ${got.length ? `<div class="grid">${got.map(hallCard).join('')}</div>` : '<p class="empty">Nothing here yet. To add a gift, edit it and check “Received it.”</p>'}`;
 }
-function monthlyProfit(){
-  const m = {};
-  for (const it of S.items) if (it.status === 'sold' && it.sale) { const k = it.sale.date.slice(0, 7); m[k] = (m[k] || 0) + itemProfit(it); }
-  return m;
+function hallCard(i){
+  const p = PEOPLE.find(x=>x.id===i.person), t = T[p?.theme] || T.math, img = i.photo || i.image;
+  return `<article class="card">${img?`<img src="${esc(img)}" alt="${esc(i.title)}" loading="lazy">`:''}
+    <div class="cb"><div class="meta"><span class="tag" style="background:${t.acc}">${esc(p?.name)}</span></div>
+    <h3>${esc(i.title)}</h3>${i.note?`<p>“${esc(i.note)}”</p>`:''}</div></article>`;
 }
-function monthlyCash(){
-  const m = {}, add = (d, v) => { if (!d) return; const k = d.slice(0, 7); m[k] = (m[k] || 0) + v; };
-  for (const it of S.items) {
-    if (it.acquiredVia !== 'trade') add(it.buyDate, -baseCost(it));
-    (it.parts || []).forEach(p => add(p.date, -num(p.amount)));
-    if (it.status === 'sold' && it.sale) add(it.sale.date, saleNet(it.sale));
-  }
-  S.trades.forEach(t => add(t.date, num(t.cashReceived) - num(t.cashPaid) - num(t.extra)));
-  S.expenses.forEach(e => add(e.date, -num(e.amount)));
-  return m;
-}
-function barChart(map, yr){
-  const keys = yr ? Array.from({length:12}, (_, i) => yr + '-' + String(i + 1).padStart(2, '0')) : Object.keys(map).sort().slice(-12);
-  if (!keys.length || keys.every(k => !map[k])) return '<div class="empty">Nothing to chart for this period yet.</div>';
-  const vals = keys.map(k => map[k] || 0);
-  const max = Math.max(0, ...vals), min = Math.min(0, ...vals), range = (max - min) || 1;
-  const W = 640, H = 230, top = 24, bot = 30, ch = H - top - bot, bw = Math.min(46, (W - 20) / keys.length - 10);
-  const y = v => top + (max - v) / range * ch, step = (W - 20) / keys.length;
-  let out = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly chart"><line x1="10" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}"/>`;
-  keys.forEach((k, i) => {
-    const v = vals[i], x = 10 + i * step + (step - bw) / 2, y0 = y(0), y1 = y(v), [yy, mm] = k.split('-');
-    if (Math.abs(v) >= 0.005) {
-      out += `<rect class="${v >= 0 ? 'bpos' : 'bneg'}" x="${x}" y="${Math.min(y0, y1)}" width="${bw}" height="${Math.max(1, Math.abs(y1 - y0))}" rx="2"/>`;
-      out += `<text x="${x + bw / 2}" y="${v >= 0 ? y1 - 5 : y1 + 13}" text-anchor="middle">${money(v).replace('.00', '')}</text>`;
+
+// Amazon import: the bookmarklet runs on Amazon's page and copies the items as text
+let impFor = null;
+const safeUrl = u => /^https?:\/\//.test(u||'') ? u : '';
+const BM_CODE = `(()=>{const r=[...document.querySelectorAll('li[data-itemid]')].map(li=>{const a=li.querySelector('a[id^="itemName_"]');if(!a)return null;const img=li.querySelector('img');const p=parseFloat(li.dataset.price);return{title:(a.title||a.textContent).trim(),link:a.href.split('?')[0],image:img?img.src:'',price:p>0?'$'+p.toFixed(2):''}}).filter(Boolean);if(!r.length){alert('No items found. Open an Amazon wishlist first.');return}const s=JSON.stringify(r);navigator.clipboard.writeText(s).then(()=>alert('Copied '+r.length+' items! Now paste them into the family wishlist.'),()=>prompt('Copy all of this:',s))})()`;
+$('#bm').href = 'javascript:' + encodeURIComponent(BM_CODE);
+$('#bm').addEventListener('click', e=>{ e.preventDefault(); $('#impErr').textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; });
+$('#impForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  try{
+    const list = JSON.parse($('#impText').value);
+    let added = 0;
+    for (const it of list){
+      const link = safeUrl(it.link);
+      if (link && items.some(i=>i.person===impFor && i.link===link)) continue;
+      await addDoc(collection(db,'items'), {person: impFor, title: String(it.title||'Untitled').slice(0,300), link, image: safeUrl(it.image),
+        price: String(it.price||''), priority: 2, desc:'', why:'', does:'', subs:'', updated: Date.now()});
+      added++;
     }
-    out += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${new Date(+yy, +mm - 1, 1).toLocaleString('en-US', {month:'short'})} ${yy.slice(2)}</text>`;
+    $('#impText').value = ''; impDlg.close();
+    alert(`Imported ${added} item${added===1?'':'s'}. Click Edit on each to add the why and substitutes.`);
+  }catch(err){ $('#impErr').textContent = 'That didn’t import. Make sure you pasted exactly what the bookmark copied. (' + err.message + ')'; }
+});
+
+$('#profForm').addEventListener('submit', async ()=>{
+  const f = $('#profForm'), d = {};
+  ['sizes','favorites','avoid','allergies'].forEach(k=>d[k] = f.elements[k].value.trim());
+  try{ await setDoc(doc(db,'profiles',profFor), d); } catch(e){ alert('That didn’t save: ' + e.message); }
+});
+$('#who').innerHTML = PEOPLE.map(p=>`<option ${p.name===me?'selected':''}>${esc(p.name)}</option>`).join('');
+$('#unlockForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const pass = $('#pass').value;
+  try{ await signInWithEmailAndPassword(auth, EDITOR_EMAIL, pass); }
+  catch{ try{ await signInWithEmailAndPassword(auth, FAMILY_EMAIL, pass); }
+    catch{ $('#uErr').textContent = 'That passcode doesn’t match. Check with Stephen.'; return; } }
+  me = $('#who').value; localStorage.setItem('me', me);
+  $('#pass').value = ''; unlockDlg.close();
+});
+
+const fail = e => { fbError = e.message; render(); };
+try {
+  onAuthStateChanged(auth, u=>{
+    role = !u ? null : u.email===EDITOR_EMAIL ? 'editor' : 'family';
+    if (role === 'editor') setTimeout(()=>{ try{ if (!localStorage.getItem('tour_editor') && !$('#tourDlg').open && !$('#unlockDlg').open) startTour('editor'); }catch{} }, 700);
+    stopClaims?.(); stopReacts?.(); stopClaims = stopReacts = null; claims = {}; reacts = {};
+    if (u) stopClaims = onSnapshot(collection(db,'claims'), s=>{ claims = {}; s.forEach(d=>claims[d.id]=d.data()); render(); }, fail);
+    if (u) stopReacts = onSnapshot(collection(db,'reactions'), s=>{ reacts = {}; s.forEach(d=>reacts[d.id]=d.data()); render(); }, ()=>{});
+    render();
   });
-  return out + '</svg>';
-}
-
-function invSorter(k){
-  const pr = i => i.status === 'sold' && i.sale ? itemProfit(i) : null;
-  const cmp = dir => (a, b) => { const x = pr(a), y = pr(b); if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1; return dir * (y - x); };
-  const age = i => i.status === 'stock' ? staleAge(i) : -1;
-  switch (k) {
-    case 'old': return (a, b) => a.buyDate.localeCompare(b.buyDate);
-    case 'profit': return cmp(1);
-    case 'loss': return cmp(-1);
-    case 'cost': return (a, b) => basis(b) - basis(a);
-    case 'age': return (a, b) => age(b) - age(a);
-    case 'name': return (a, b) => a.name.localeCompare(b.name);
-    default: return (a, b) => b.buyDate.localeCompare(a.buyDate);
-  }
-}
-function viewInv(){
-  const cats = [...new Set(S.items.map(i => i.category).filter(Boolean))].sort();
-  const srcMap = {}; S.items.forEach(i => { const t = (i.source || '').trim(); if (t && !srcMap[t.toLowerCase()]) srcMap[t.toLowerCase()] = t; });
-  const srcs = Object.values(srcMap).sort((a, b) => a.localeCompare(b));
-  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
-  return `<div class="toolbar editonly">
-    <button class="primary" data-act="add-item">+ Add item</button>
-    <button class="ghost" data-act="add-lot">+ Add lot</button>
-    <button class="ghost" data-act="sell-bundle">Sell bundle</button>
-  </div><div class="toolbar">
-    <select id="fStatus">${[['stock','In stock (all)'],['listed','Listed'],['unlisted','Not listed'],['sold','Sold'],['traded','Traded away'],['all','All']].map(([k, l]) => opt(k, l, invFilter.status)).join('')}</select>
-    <select id="fCat">${opt('', 'All categories', invFilter.cat)}${cats.map(c => opt(c, c, invFilter.cat)).join('')}</select>
-    <select id="fSrc">${opt('', 'All sources', invFilter.src)}${srcs.map(c => opt(c, c, invFilter.src)).join('')}</select>
-    <select id="fSort">${[['new','Newest first'],['old','Oldest first'],['profit','Profit: high to low'],['loss','Profit: low to high'],['cost','Cost: high to low'],['age','Waiting longest'],['name','Name A–Z']].map(([k, l]) => opt(k, l, invFilter.sort)).join('')}</select>
-    <input id="fQ" type="search" placeholder="Search name, category, source, serial" value="${esc(invFilter.q)}">
-  </div><div class="card" id="invTable">${invTable()}</div>`;
-}
-function invTable(){
-  const q = invFilter.q.toLowerCase(), f = invFilter.status;
-  const match = i => f === 'all' || (f === 'listed' ? i.status === 'stock' && !!i.listing : f === 'unlisted' ? i.status === 'stock' && !i.listing : i.status === f);
-  const rows = S.items.filter(i => match(i) && (!invFilter.cat || i.category === invFilter.cat) && (!invFilter.src || (i.source || '').trim().toLowerCase() === invFilter.src.toLowerCase())
-    && (!q || [i.name, i.category, i.source, i.notes, i.serial].join(' ').toLowerCase().includes(q))).sort(invSorter(invFilter.sort));
-  const tc = rows.reduce((a, i) => a + basis(i), 0), soldRows = rows.filter(i => i.status === 'sold' && i.sale), tp = soldRows.reduce((a, i) => a + itemProfit(i), 0);
-  const summary = `<p class="muted sm" style="margin:0 0 8px">${rows.length} item${rows.length === 1 ? '' : 's'} · total cost ${money(tc)}${soldRows.length ? ' · profit on ' + soldRows.length + ' sold: ' + money(tp) : ''}</p>`;
-  if (!rows.length) return '<div class="empty">No items here yet.</div>';
-  return summary + `<div class="tablewrap"><table><tr><th></th><th>Item</th><th>Acquired</th><th class="n">Cost</th><th>Status</th><th class="n">Net sale</th><th class="n">Profit</th><th class="editonly"></th></tr>
-  ${rows.map(i => {
-    const sold = i.status === 'sold', age = staleAge(i), stale = age > S.settings.staleDays, b = basis(i), parts = partsCost(i);
-    let status;
-    if (sold) status = `<span class="tag">sold ${esc(i.sale.date)} · ${esc(i.sale.platform)}${i.sale.bundleId ? ' · bundle' : ''}</span>`;
-    else if (i.status === 'traded') status = '<span class="tag">traded away</span>';
-    else if (i.listing) { const d = drops(i); status = `<span class="tag ${stale ? 'stale' : ''}">listed ${age}d · ${money(i.listing.price)}${d ? ' · ↓' + d : ''}</span>`; }
-    else status = `<span class="tag ${stale ? 'stale' : ''}">${age}d in stock</span>`;
-    let cost = money(b) + (parts ? `<div class="muted sm">incl. ${money(parts)} repairs/upgrades</div>` : '');
-    if (i.status === 'stock') cost += `<div class="muted sm">break-even ${money(beOnline(b, i.listing ? num(i.listing.ship) : 0))} online · ${money(b)} local</div>`;
-    const thumb = i.photo && photoUrl(i.photo) ? `<img class="thumb" loading="lazy" src="${esc(photoUrl(i.photo))}" alt="" data-act="view-photo" data-id="${i.id}">` : '';
-    const note = i.notes ? `<div class="note">${esc(i.notes)}</div>` : '';
-    const sub = [i.category, i.source, i.serial ? 'S/N ' + i.serial : '', i.acquiredVia === 'trade' ? 'from trade' : '', i.lotId ? 'from lot' : ''].filter(Boolean).map(esc).join(' · ');
-    return `<tr><td>${thumb}</td><td>${esc(i.name)}<div class="muted sm">${sub}</div>${note}</td>
-      <td>${esc(i.buyDate)}</td><td class="n wrap">${cost}</td><td>${status}</td>
-      <td class="n">${sold ? money(saleNet(i.sale)) : ''}</td>
-      <td class="n ${sold ? cls(itemProfit(i)) : ''}">${sold ? money(itemProfit(i)) : ''}</td>
-      <td class="editonly"><div class="acts">
-        ${i.status !== 'traded' ? `<button class="ghost small" data-act="sell" data-id="${i.id}">${sold ? 'Edit sale' : 'Sell'}</button>` : ''}
-        ${i.status === 'stock' ? `<button class="ghost small" data-act="list" data-id="${i.id}">${i.listing ? 'Listing' : 'List'}</button>` : ''}
-        <button class="ghost small" data-act="costs" data-id="${i.id}">Costs</button>
-        <button class="ghost small" data-act="edit-item" data-id="${i.id}">Edit</button>
-        <button class="ghost small danger" data-act="del-item" data-id="${i.id}">Delete</button></div></td></tr>`;
-  }).join('')}</table></div>`;
-}
-
-function viewExpenses(){
-  const rows = [...S.expenses].sort((a, b) => b.date.localeCompare(a.date));
-  const by = {}; rows.forEach(e => { by[e.category] = (by[e.category] || 0) + num(e.amount); });
-  const total = rows.reduce((a, e) => a + num(e.amount), 0);
-  return `<div class="toolbar editonly"><button class="primary" data-act="add-expense">+ Add expense</button></div>
-  <p class="muted" style="margin-top:0">Costs that aren't tied to one item: testing BBs, gas, batteries, packing supplies, tools, mileage. They come out of your net profit.</p>
-  <div class="grid">${stat('Total expenses', money(total))}${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => stat(esc(k), money(v))).join('')}</div>
-  <div class="card">${rows.length ? `<div class="tablewrap"><table><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th class="editonly"></th></tr>
-  ${rows.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.desc)}</td><td>${esc(e.category)}</td><td class="n">${money(e.amount)}</td>
-    <td class="n editonly"><button class="ghost small" data-act="edit-expense" data-id="${e.id}">Edit</button> <button class="ghost small danger" data-act="del-expense" data-id="${e.id}">Delete</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No expenses logged.</div>'}</div>`;
-}
-
-function viewTrades(){
-  const name = id => (S.items.find(i => i.id === id) || {name:'(deleted)'}).name;
-  const rows = [...S.trades].sort((a, b) => b.date.localeCompare(a.date));
-  return `<div class="toolbar editonly"><button class="primary" data-act="new-trade">+ Log trade</button></div>
-  <div class="card">${rows.length ? `<div class="tablewrap"><table><tr><th>Date</th><th>You gave</th><th>You got</th><th class="n">Cash paid</th><th class="n">Cash received</th><th class="n">Extra costs</th><th class="editonly"></th></tr>
-  ${rows.map(t => `<tr><td>${esc(t.date)}</td><td>${t.outIds.map(i => esc(name(i))).join('<br>')}</td><td>${t.inIds.map(i => esc(name(i))).join('<br>')}</td>
-   <td class="n">${money(t.cashPaid)}</td><td class="n">${money(t.cashReceived)}</td><td class="n">${money(t.extra)}</td>
-   <td class="n editonly"><button class="ghost small danger" data-act="del-trade" data-id="${t.id}">Undo</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No trades logged.</div>'}
-  <p class="muted" style="font-size:13px;margin:10px 0 0">Profit on a trade is counted when you sell what you got. The cost of the items you gave up (plus cash you added, minus cash you received) becomes the cost of the new items.</p></div>`;
-}
-
-function groupStats(keyFn, yr){
-  const g = {};
-  for (const it of S.items) {
-    const raw = keyFn(it), k = raw.toLowerCase();
-    const r = g[k] || (g[k] = {name:raw || '(none)', sold:0, net:0, cost:0, profit:0, days:0, stock:0, stockCost:0});
-    if (it.status === 'sold' && it.sale) { if (yr && it.sale.date.slice(0, 4) !== yr) continue; r.sold++; r.net += saleNet(it.sale); r.cost += basis(it); r.profit += itemProfit(it); r.days += Math.max(0, daysBetween(it.buyDate, it.sale.date)); }
-    else if (it.status === 'stock') { r.stock++; r.stockCost += basis(it); }
-  }
-  return Object.values(g).filter(r => r.sold || r.stock).sort((a, b) => b.profit - a.profit);
-}
-function groupTable(rows, label){
-  if (!rows.length) return '<div class="empty">Nothing to show yet.</div>';
-  return `<div class="tablewrap"><table><tr><th>${label}</th><th class="n">Sold</th><th class="n">Net revenue</th><th class="n">Cost</th><th class="n">Profit</th><th class="n">ROI</th><th class="n">Avg days</th><th class="n">In stock</th></tr>
-  ${rows.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.sold || ''}</td><td class="n">${r.sold ? money(r.net) : ''}</td><td class="n">${r.sold ? money(r.cost) : ''}</td>
-    <td class="n ${cls(r.profit)}">${r.sold ? money(r.profit) : ''}</td><td class="n">${r.cost > 0 ? (r.profit / r.cost * 100).toFixed(0) + '%' : ''}</td>
-    <td class="n">${r.sold ? (r.days / r.sold).toFixed(1) : ''}</td><td class="n">${r.stock ? r.stock + ' · ' + money(r.stockCost) : ''}</td></tr>`).join('')}</table></div>`;
-}
-function flipTable(list){
-  return `<div class="tablewrap"><table><tr><th>Item</th><th>Sold</th><th>Platform</th><th class="n">Cost</th><th class="n">You kept</th><th class="n">Profit</th><th class="n">ROI</th><th class="n">Days</th></tr>
-  ${list.map(i => { const b = basis(i), p = itemProfit(i); return `<tr><td>${esc(i.name)}</td><td>${esc(i.sale.date)}</td><td>${esc(i.sale.platform)}</td><td class="n">${money(b)}</td><td class="n">${money(saleNet(i.sale))}</td><td class="n ${cls(p)}">${money(p)}</td><td class="n">${b > 0 ? (p / b * 100).toFixed(0) + '%' : ''}</td><td class="n">${Math.max(0, daysBetween(i.buyDate, i.sale.date))}</td></tr>`; }).join('')}</table></div>`;
-}
-function viewReports(){
-  const sold = S.items.filter(i => i.status === 'sold' && i.sale && (!repYear || i.sale.date.slice(0, 4) === repYear)).sort((a, b) => itemProfit(b) - itemProfit(a));
-  const kb = Math.min(5, Math.ceil(sold.length / 2)), kw = Math.min(5, Math.floor(sold.length / 2));
-  const best = sold.slice(0, kb), worst = kw ? sold.slice(sold.length - kw).reverse() : [];
-  return `${yearSelect()}
-  <div class="card"><h2>Profit by category</h2>${groupTable(groupStats(i => (i.category || '').trim(), repYear), 'Category')}</div>
-  <div class="card"><h2>Profit by source</h2><p class="muted sm" style="margin-top:0">Where you bought it. Expenses that aren't tied to an item aren't included here.</p>${groupTable(groupStats(i => (i.source || '').trim(), repYear), 'Source')}</div>
-  <div class="card"><h2>Best flips</h2>${best.length ? flipTable(best) : '<div class="empty">Nothing sold in this period yet.</div>'}</div>
-  ${worst.length ? `<div class="card"><h2>Worst flips</h2>${flipTable(worst)}</div>` : ''}`;
-}
-
-/* ---------- tax summary + CSV ---------- */
-function taxData(yr){
-  const inY = d => (d || '').slice(0, 4) === yr;
-  const sold = S.items.filter(i => i.status === 'sold' && i.sale && inY(i.sale.date));
-  const t = {n:sold.length, gross:0, shipPass:0, fees:0, shipOut:0, cogs:0, profit:0, plat:{}};
-  for (const it of sold) {
-    const x = it.sale; t.gross += num(x.price); t.shipPass += num(x.shipCharged); t.fees += num(x.fee); t.shipOut += num(x.shipCost); t.cogs += basis(it); t.profit += itemProfit(it);
-    const p = t.plat[x.platform] || (t.plat[x.platform] = {n:0, gross:0, ship:0, fees:0});
-    p.n++; p.gross += num(x.price); p.ship += num(x.shipCharged); p.fees += num(x.fee);
-  }
-  const ex = S.expenses.filter(e => inY(e.date)), by = {};
-  ex.forEach(e => { by[e.category] = (by[e.category] || 0) + num(e.amount); });
-  t.exp = ex.reduce((a, e) => a + num(e.amount), 0); t.by = by; t.net = t.profit - t.exp;
-  return {t, sold, ex};
-}
-function viewTax(){
-  const {t} = taxData(taxYear);
-  const row = (l, v, o = {}) => `<tr><td style="${o.ind ? 'padding-left:24px;' : ''}${o.b ? 'font-weight:600' : ''}">${l}</td><td class="n ${o.c || ''}" style="${o.b ? 'font-weight:600' : ''}">${v}</td></tr>`;
-  const plats = Object.entries(t.plat);
-  return `<div class="toolbar"><span class="muted">Tax year:</span><select id="fTaxYear">${allYears().map(y => `<option ${y === taxYear ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
-  <div class="card"><h2>${esc(taxYear)} summary</h2>
-    <table style="max-width:560px">
-      ${row('Gross sales (item prices)', money(t.gross))}
-      ${row('− Platform fees', money(-t.fees))}
-      ${row('− Extra shipping you paid', money(-t.shipOut))}
-      ${row('− Cost of items sold (including repairs and upgrades)', money(-t.cogs))}
-      ${row('Profit on items', money(t.profit), {b:1, c:cls(t.profit)})}
-      ${row('− Other expenses', money(-t.exp))}
-      ${Object.entries(t.by).sort((a, b) => b[1] - a[1]).map(([k, v]) => row(esc(k), money(-v), {ind:1})).join('')}
-      ${row('Net profit', money(t.net), {b:1, c:cls(t.net)})}
-    </table>
-    <p class="muted sm" style="margin:10px 0 0">${t.n} item${t.n === 1 ? '' : 's'} sold. Shipping buyers paid (${money(t.shipPass)}) goes straight to the labels, so it isn't counted above. Items you traded away aren't counted until you sell what you got.</p></div>
-  <div class="card"><h2>Sales by platform</h2>${plats.length ? `<div class="tablewrap"><table><tr><th>Platform</th><th class="n">Sold</th><th class="n">Item sales</th><th class="n">Shipping buyers paid</th><th class="n">Item sales + shipping</th><th class="n">Fees</th></tr>
-    ${plats.map(([k, p]) => `<tr><td>${esc(k)}</td><td class="n">${p.n}</td><td class="n">${money(p.gross)}</td><td class="n">${money(p.ship)}</td><td class="n">${money(p.gross + p.ship)}</td><td class="n">${money(p.fees)}</td></tr>`).join('')}</table></div>
-    <p class="muted sm" style="margin:10px 0 0">If a platform sends you a tax form, its gross total may include buyer shipping, so compare it to the "item sales + shipping" column.</p>` : '<div class="empty">No sales in this year.</div>'}</div>
-  <div class="card"><h2>Download</h2><div class="row"><button class="ghost" data-act="csv-sales">Sales ${esc(taxYear)} (CSV)</button><button class="ghost" data-act="csv-exp">Expenses ${esc(taxYear)} (CSV)</button><button class="ghost" data-act="csv-inv">All inventory (CSV)</button></div></div>
-  <p class="muted sm">This is a summary of your own records, not tax advice. Whether this counts as a hobby or a business, and what you can deduct, depends on your situation and local rules, so check with a tax professional.</p>`;
-}
-const csvCell = v => {
-  if (typeof v === 'number') return String(Math.round(v * 100) / 100);
-  let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
-  return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-};
-const toCsv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-function download(name, text, type){
-  const url = URL.createObjectURL(new Blob([text], {type:type || 'text/csv'}));
-  const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
-}
-function csvSales(){
-  const {sold} = taxData(taxYear);
-  const rows = [['Item', 'Category', 'Source', 'Serial', 'Date bought', 'Date sold', 'Platform', 'Sale price', 'Buyer shipping (passes to label)', 'Fee', 'Extra shipping paid', 'You kept', 'Cost incl. repairs', 'Profit', 'Days held', 'Bundle']]
-    .concat(sold.sort((a, b) => a.sale.date.localeCompare(b.sale.date)).map(i => { const x = i.sale; return [i.name, i.category || '', i.source || '', i.serial || '', i.buyDate, x.date, x.platform, num(x.price), num(x.shipCharged), num(x.fee), num(x.shipCost), saleNet(x), basis(i), itemProfit(i), Math.max(0, daysBetween(i.buyDate, x.date)), x.bundleId ? 'yes' : '']; }));
-  download('sales-' + taxYear + '.csv', toCsv(rows));
-}
-function csvExpenses(){
-  const {ex} = taxData(taxYear);
-  download('expenses-' + taxYear + '.csv', toCsv([['Date', 'Description', 'Category', 'Amount']].concat(ex.sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, e.desc, e.category, num(e.amount)]))));
-}
-function csvInventory(){
-  const rows = [['Item', 'Category', 'Source', 'Serial', 'Date acquired', 'Status', 'Cost incl. repairs', 'List price', 'Date listed', 'Notes']]
-    .concat(S.items.map(i => [i.name, i.category || '', i.source || '', i.serial || '', i.buyDate, i.status === 'stock' && i.listing ? 'listed' : i.status, basis(i), i.listing ? num(i.listing.price) : '', i.listing ? i.listing.date : '', i.notes || '']));
-  download('inventory-' + today() + '.csv', toCsv(rows));
-}
-
-function ghCard(){
-  const c = gh.cfg();
-  return `<div class="card"><h2>GitHub sync</h2>
-    <p class="muted" style="margin-top:0">Use a fine-grained token limited to your tracker repo (Repository permissions → Contents: Read and write). The token stays in this browser only and is never written to your data file. Your repo is public, so anyone can read <code>data.json</code>.</p>
-    <div class="two"><label>Repo owner (your username)<input id="gOwner" value="${esc(c.owner)}" autocomplete="off"></label>
-    <label>Repo name<input id="gRepo" value="${esc(c.repo)}" autocomplete="off"></label></div>
-    <div class="two"><label>Branch<input id="gBranch" value="${esc(c.branch || 'main')}"></label>
-    <label>File path<input id="gPath" value="${esc(c.path || 'data.json')}"></label></div>
-    <label>Token<input id="gToken" type="password" value="${esc(c.token)}" autocomplete="off"></label>
-    <div class="row"><button class="primary" data-act="save-gh">Save and pull</button><button class="ghost" data-act="pull">Pull now</button><button class="ghost" data-act="push">Push now</button></div></div>`;
-}
-function shareCard(){
-  return `<div class="card"><h2>Share (read-only)</h2>
-    <p class="muted" style="margin-top:0">Anyone with this link can look at your numbers but can't change anything. Visitors who don't have your token only ever get the read-only view. Because your repo is public, the data is readable by anyone who finds the repo anyway.</p>
-    <label>Link<input readonly id="shareLink" value="${esc(shareLink())}" onclick="this.select()"></label>
-    <div class="row"><button class="ghost" data-act="copy-link">Copy link</button><a class="btn" style="text-decoration:none;background:none;color:var(--ink);border:1px solid var(--line)" href="?view">Preview read-only</a></div></div>`;
-}
-function viewSignin(){
-  return `<div class="card"><p style="margin:0">This page is read-only for visitors. If you're the owner, enter your GitHub details and token below to edit from this device.</p></div>${ghCard()}`;
-}
-function viewSettings(){
-  const c = gh.cfg(), s = S.settings;
-  return `<div class="card"><h2>Fees and alerts</h2>
-    <div class="two"><label>HopUp fee (% of item price + shipping)<input id="sFee" type="number" step="0.1" min="0" value="${s.feePct}"></label>
-    <label>Stale after (days)<input id="sStale" type="number" min="1" value="${s.staleDays}"></label></div>
-    <label>Item categories (one per line)<textarea id="sCats" rows="8">${esc(s.categories.join('\n'))}</textarea></label>
-    <button class="primary" data-act="save-settings">Save</button></div>
-  ${ghCard()}${shareCard()}
-  <div class="card"><h2>Backup</h2><div class="row"><button class="ghost" data-act="export">Download backup (JSON)</button>
-    <label class="btn" style="margin:0;display:inline-block;cursor:pointer;background:none;color:var(--ink);border:1px solid var(--line)">Import backup<input type="file" id="importFile" accept="application/json" hidden></label></div></div>`;
-}
-
-/* ---------- dialogs ---------- */
-const dlg = $('#dlg');
-const openDlg = h => { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); };
-const closeDlg = () => dlg.close();
-const val = (f, n) => f.elements[n] ? f.elements[n].value : '';
-
-function itemForm(id){
-  pendingPhoto = null;
-  const it = id ? S.items.find(x => x.id === id) : {buyDate:today(), acquiredVia:'purchase'};
-  const trade = it.acquiredVia === 'trade';
-  openDlg(`<form data-form="item" data-id="${id || ''}"><h2>${id ? 'Edit item' : 'Add item'}</h2>
-    <label>Name<input name="name" required value="${esc(it.name)}"></label>
-    <div class="two"><label>Category${catSelect('category', it.category)}</label>
-    <label>Where you bought it<input name="source" value="${esc(it.source)}"></label></div>
-    <div class="two"><label>Date acquired<input type="date" name="buyDate" required value="${esc(it.buyDate)}"></label>
-    <label>Serial number<input name="serial" value="${esc(it.serial)}"></label></div>
-    ${trade ? `<label>Cost basis ($)<input type="number" step="0.01" name="tradeBasis" value="${num(it.tradeBasis)}"></label>` :
-      `<div class="two"><label>Price paid ($)<input type="number" step="0.01" min="0" name="buyPrice" required value="${it.buyPrice ?? ''}"></label>
-      <label>Shipping / tax paid ($)<input type="number" step="0.01" min="0" name="buyShip" value="${it.buyShip ?? 0}"></label></div>`}
-    <label>Photo${gh.ok() ? '' : ' (set up GitHub sync in Settings first)'}<input type="file" name="photo" accept="image/*" ${gh.ok() ? '' : 'disabled'}></label>
-    <div id="photoPrev">${it.photo ? `<img class="thumb big" src="${esc(photoUrl(it.photo))}" alt=""><label class="chk"><input type="checkbox" name="rmPhoto"> Remove photo</label>` : ''}</div>
-    <label>Notes<textarea name="notes" rows="2">${esc(it.notes)}</textarea></label>
-    <div class="row"><button class="primary" type="submit">Save item</button><button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-}
-
-function sellForm(id){
-  const it = S.items.find(x => x.id === id), s = it.sale, pct = num(S.settings.feePct);
-  const d = s || {date:today(), platform:'HopUp', price:it.listing ? it.listing.price : '', shipCharged:it.listing ? num(it.listing.ship) : 0, fee:0, shipCost:0};
-  openDlg(`<form data-form="sell" data-id="${id}"><h2>${s ? 'Edit sale' : 'Sell'}: ${esc(it.name)}</h2>
-    <div class="two"><label>Sale date<input type="date" name="date" required value="${esc(d.date)}"></label>
-    <label>Platform<select name="platform">${PLATFORMS.map(p => `<option ${p === d.platform ? 'selected' : ''}>${p}</option>`).join('')}</select></label></div>
-    <div class="two"><label>Item price ($)<input type="number" step="0.01" min="0" name="price" required value="${d.price}"></label>
-    <label>Shipping the buyer paid ($)<input type="number" step="0.01" min="0" name="shipCharged" value="${d.shipCharged}"></label></div>
-    <div class="two"><label>Platform fee ($)<input type="number" step="0.01" min="0" name="fee" value="${d.fee}" data-dirty="${s ? 1 : 0}"></label>
-    <label>Extra shipping you paid ($)<input type="number" step="0.01" min="0" name="shipCost" value="${d.shipCost}"></label></div>
-    <p class="muted" style="font-size:12px;margin-top:-4px">The buyer's shipping goes straight to the HopUp label, so it isn't your money. It only raises the fee: HopUp fee fills in as ${pct}% of item price + shipping (editable). Enter extra shipping only if you paid part of the label yourself.</p>
-    <div class="preview" id="sellPreview"></div>
-    <div class="row"><button class="primary" type="submit">Save sale</button>${s ? `<button type="button" class="ghost danger" data-act="unsell" data-id="${id}">Mark back in stock</button>` : ''}<button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-  updateSell($('form[data-form=sell]'));
-}
-function updateSell(f, changed){
-  const pct = num(S.settings.feePct);
-  const price = num(val(f, 'price')), ship = num(val(f, 'shipCharged'));
-  if (changed === 'fee') f.elements.fee.dataset.dirty = 1;
-  if (f.elements.fee.dataset.dirty !== '1') f.elements.fee.value = (val(f, 'platform') === 'HopUp' ? (price + ship) * pct / 100 : 0).toFixed(2);
-  const it = S.items.find(x => x.id === f.dataset.id);
-  const net = price - num(val(f, 'fee')) - num(val(f, 'shipCost')), p = net - basis(it);
-  $('#sellPreview').innerHTML = `You keep <b>${money(net)}</b> · cost ${money(basis(it))} · profit <b class="${cls(p)}">${money(p)}</b>`;
-}
-
-function lotForm(){
-  openDlg(`<form data-form="lot"><h2>Add lot</h2>
-    <p class="muted" style="margin-top:0;font-size:13px">One purchase, several items. The total cost is split across the items by estimated value (evenly if you leave the values blank).</p>
-    <div class="two"><label>Date acquired<input type="date" name="date" required value="${today()}"></label>
-    <label>Where you bought it<input name="source"></label></div>
-    <div class="two"><label>Total price paid ($)<input type="number" step="0.01" min="0" name="lotPrice" required></label>
-    <label>Shipping / tax paid ($)<input type="number" step="0.01" min="0" name="lotShip" value="0"></label></div>
-    <fieldset><legend>Items in the lot</legend><div id="inRows"></div><button type="button" class="ghost small" data-act="add-in-row">+ Add item</button></fieldset>
-    <div class="preview" id="lotPreview"></div>
-    <div class="row"><button class="primary" type="submit">Save lot</button><button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-  addInRow(); addInRow(); updateLot();
-}
-function updateLot(){
-  const f = $('form[data-form=lot]'); if (!f) return;
-  const n = f.querySelectorAll('.inrow').length, total = num(val(f, 'lotPrice')) + num(val(f, 'lotShip'));
-  $('#lotPreview').innerHTML = `Total cost <b>${money(total)}</b> across ${n} item${n === 1 ? '' : 's'}` + (n ? ` (about ${money(total / n)} each if split evenly)` : '');
-}
-
-function tradeForm(){
-  const stock = S.items.filter(i => i.status === 'stock');
-  openDlg(`<form data-form="trade"><h2>Log trade</h2>
-    <label>Date<input type="date" name="date" required value="${today()}"></label>
-    <fieldset><legend>Items you gave up</legend>${stock.length ? stock.map(i => `<label class="chk"><input type="checkbox" name="out" value="${i.id}" data-basis="${basis(i)}"> ${esc(i.name)} <span class="muted">(cost ${money(basis(i))})</span></label>`).join('') : '<p class="muted">No items in stock.</p>'}</fieldset>
-    <fieldset><legend>Items you got</legend><div id="inRows"></div><button type="button" class="ghost small" data-act="add-in-row">+ Add item</button></fieldset>
-    <div class="two"><label>Cash you paid ($)<input type="number" step="0.01" min="0" name="cashPaid" value="0"></label>
-    <label>Cash you received ($)<input type="number" step="0.01" min="0" name="cashReceived" value="0"></label></div>
-    <label>Extra costs: shipping, fees ($)<input type="number" step="0.01" min="0" name="extra" value="0"></label>
-    <div class="preview" id="tradePreview"></div>
-    <div class="row"><button class="primary" type="submit">Save trade</button><button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-  addInRow(); updateTrade();
-}
-function addInRow(){
-  $('#inRows').insertAdjacentHTML('beforeend', `<div class="inrow cat"><input name="inName" placeholder="Item name" required>${catSelect('inCat', '').replace('(none)', 'Category')}<input name="inValue" type="number" step="0.01" min="0" placeholder="Est. value $"><button type="button" class="ghost small" data-act="rm-in-row">✕</button></div>`);
-}
-
-function bundleForm(){
-  const stock = S.items.filter(i => i.status === 'stock');
-  if (stock.length < 2) { alert('You need at least two in-stock items to sell as a bundle.'); return; }
-  openDlg(`<form data-form="bundle"><h2>Sell bundle</h2>
-    <p class="muted sm" style="margin-top:0">One sale covering several items. The price, fee and shipping are split across them so each item still gets its own profit.</p>
-    <fieldset><legend>Items in the bundle</legend><div style="max-height:190px;overflow:auto">${stock.map(i => `<label class="chk"><input type="checkbox" name="b" value="${i.id}"> ${esc(i.name)} <span class="muted">(cost ${money(basis(i))}${i.listing ? ', listed ' + money(i.listing.price) : ''})</span></label>`).join('')}</div></fieldset>
-    <div class="two"><label>Sale date<input type="date" name="date" required value="${today()}"></label>
-    <label>Platform<select name="platform">${PLATFORMS.map(p => `<option>${p}</option>`).join('')}</select></label></div>
-    <div class="two"><label>Total price ($)<input type="number" step="0.01" min="0" name="price" required></label>
-    <label>Shipping the buyer paid ($)<input type="number" step="0.01" min="0" name="shipCharged" value="0"></label></div>
-    <div class="two"><label>Platform fee ($)<input type="number" step="0.01" min="0" name="fee" value="0" data-dirty="0"></label>
-    <label>Extra shipping you paid ($)<input type="number" step="0.01" min="0" name="shipCost" value="0"></label></div>
-    <label>Split the money across items by<select name="split"><option value="auto">Auto (list price if all are listed, otherwise cost)</option><option value="cost">Cost</option><option value="list">List price</option><option value="even">Evenly</option></select></label>
-    <div class="preview" id="bundlePreview"></div>
-    <div class="row"><button class="primary" type="submit">Save sale</button><button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-  updateBundle($('form[data-form=bundle]'));
-}
-function updateBundle(f, changed){
-  if (changed === 'fee') f.elements.fee.dataset.dirty = 1;
-  const price = num(val(f, 'price')), ship = num(val(f, 'shipCharged'));
-  if (f.elements.fee.dataset.dirty !== '1') f.elements.fee.value = (val(f, 'platform') === 'HopUp' ? (price + ship) * num(S.settings.feePct) / 100 : 0).toFixed(2);
-  const ids = [...f.querySelectorAll('input[name=b]:checked')].map(c => c.value);
-  const cost = ids.reduce((a, id) => a + basis(S.items.find(x => x.id === id)), 0);
-  const net = price - num(val(f, 'fee')) - num(val(f, 'shipCost')), p = net - cost;
-  $('#bundlePreview').innerHTML = `${ids.length} item${ids.length === 1 ? '' : 's'} selected · cost ${money(cost)} · you keep <b>${money(net)}</b> · profit <b class="${cls(p)}">${money(p)}</b>`;
-}
-
-function listForm(id){
-  const it = S.items.find(x => x.id === id), L = it.listing || {};
-  const hist = (L.history || []).map(h => `${money(h.price)} <span class="muted">(${esc(h.date)})</span>`).join(' → ');
-  openDlg(`<form data-form="list" data-id="${id}"><h2>${it.listing ? 'Listing' : 'List'}: ${esc(it.name)}</h2>
-    <div class="two"><label>List price ($)<input type="number" step="0.01" min="0" name="price" required value="${L.price ?? ''}"></label>
-    <label>Date listed<input type="date" name="date" required value="${esc(L.date || today())}"></label></div>
-    <div class="two"><label>Est. shipping the buyer pays ($)<input type="number" step="0.01" min="0" name="ship" value="${L.ship ?? 0}"></label>
-    <label>Target profit ($)<input type="number" step="0.01" min="0" name="target" value="${S.settings.targetProfit ?? 10}"></label></div>
-    <div class="preview" id="listPreview"></div>
-    ${hist ? `<p class="sm" style="margin:0 0 12px">Price history: ${hist}</p>` : ''}
-    <div class="row"><button class="primary" type="submit">Save listing</button>${it.listing ? `<button type="button" class="ghost danger" data-act="unlist" data-id="${id}">Unlist</button>` : ''}<button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-  updateList($('form[data-form=list]'));
-}
-function updateList(f){
-  const it = S.items.find(x => x.id === f.dataset.id), b = basis(it), r = feeRate();
-  const P = num(val(f, 'price')), ship = num(val(f, 'ship')), T = num(val(f, 'target'));
-  const pOn = P - r * (P + ship) - b, pLoc = P - b;
-  $('#listPreview').innerHTML = `Your cost: <b>${money(b)}</b><br>
-    Break-even: <b>${money(beOnline(b, ship))}</b> online · <b>${money(b)}</b> local<br>
-    To make ${money(T)} profit, list at: <b>${money(beOnline(b + T, ship))}</b> online · <b>${money(up(b + T))}</b> local<br>
-    At ${money(P)}: online profit <b class="${cls(pOn)}">${money(pOn)}</b> · local profit <b class="${cls(pLoc)}">${money(pLoc)}</b>`;
-}
-
-function partsDlg(id){
-  const it = S.items.find(x => x.id === id), parts = it.parts || [];
-  openDlg(`<h2>Repairs &amp; upgrades: ${esc(it.name)}</h2>
-    ${parts.length ? `<div class="tablewrap"><table><tr><th>Date</th><th>What</th><th class="n">Cost</th><th></th></tr>${parts.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(p.desc)}</td><td class="n">${money(p.amount)}</td><td class="n"><button class="ghost small danger" data-act="del-part" data-id="${id}" data-pid="${p.id}">✕</button></td></tr>`).join('')}</table></div><p>Total added to this item's cost: <b>${money(partsCost(it))}</b></p>` : '<p class="muted">Nothing added yet. Anything you add here raises the item\'s cost, so profit stays accurate.</p>'}
-    <form data-form="part" data-id="${id}"><div class="two"><label>What<input name="desc" required placeholder="e.g. new hop-up bucking"></label>
-    <label>Cost ($)<input type="number" step="0.01" min="0" name="amount" required></label></div>
-    <label>Date<input type="date" name="date" required value="${today()}"></label>
-    <div class="row"><button class="primary" type="submit">Add cost</button><button type="button" class="ghost" data-act="dlg-close">Done</button></div></form>`);
-}
-
-function expenseForm(id){
-  const e = id ? S.expenses.find(x => x.id === id) : {date:today(), category:EXP_CATS[0]};
-  openDlg(`<form data-form="expense" data-id="${id || ''}"><h2>${id ? 'Edit expense' : 'Add expense'}</h2>
-    <div class="two"><label>Date<input type="date" name="date" required value="${esc(e.date)}"></label>
-    <label>Amount ($)<input type="number" step="0.01" min="0" name="amount" required value="${e.amount ?? ''}"></label></div>
-    <label>Category<select name="category">${EXP_CATS.map(c => `<option ${c === e.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-    <label>Description<input name="desc" required value="${esc(e.desc)}" placeholder="e.g. 5,000 BBs for testing"></label>
-    <div class="row"><button class="primary" type="submit">Save</button><button type="button" class="ghost" data-act="dlg-close">Cancel</button></div></form>`);
-}
-function tradeBasisTotal(f){
-  const out = [...f.querySelectorAll('input[name=out]:checked')].reduce((a, c) => a + num(c.dataset.basis), 0);
-  return out + num(val(f, 'cashPaid')) - num(val(f, 'cashReceived')) + num(val(f, 'extra'));
-}
-function updateTrade(){ const f = $('form[data-form=trade]'); if (f) $('#tradePreview').innerHTML = `Cost carried to the new items: <b>${money(tradeBasisTotal(f))}</b>, split by estimated value (evenly if blank).`; }
-
-/* ---------- form handlers ---------- */
-const handlers = {
-  async item(f){
-    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Saving…';
-    const id = f.dataset.id;
-    const it = id ? S.items.find(x => x.id === id) : {id:uid(), status:'stock', acquiredVia:'purchase'};
-    it.name = val(f, 'name').trim(); it.category = val(f, 'category').trim(); it.source = val(f, 'source').trim(); it.serial = val(f, 'serial').trim();
-    it.buyDate = val(f, 'buyDate'); it.notes = val(f, 'notes').trim();
-    if (it.acquiredVia === 'trade') it.tradeBasis = num(val(f, 'tradeBasis'));
-    else { it.buyPrice = num(val(f, 'buyPrice')); it.buyShip = num(val(f, 'buyShip')); }
-    try {
-      if (pendingPhoto) { const old = it.photo; it.photo = await uploadPhoto(pendingPhoto.b64); if (old) await deletePhoto(old); }
-      else if (f.elements.rmPhoto && f.elements.rmPhoto.checked && it.photo) { const old = it.photo; delete it.photo; await deletePhoto(old); }
-    } catch (e) { alert('The item was saved, but the photo upload failed: ' + e.message); }
-    pendingPhoto = null;
-    if (!id) S.items.push(it);
-    closeDlg(); save();
-  },
-  sell(f){
-    const it = S.items.find(x => x.id === f.dataset.id);
-    it.status = 'sold';
-    it.sale = {date:val(f, 'date'), platform:val(f, 'platform'), price:num(val(f, 'price')), shipCharged:num(val(f, 'shipCharged')), fee:num(val(f, 'fee')), shipCost:num(val(f, 'shipCost'))};
-    closeDlg(); save();
-  },
-  bundle(f){
-    const ids = [...f.querySelectorAll('input[name=b]:checked')].map(c => c.value);
-    if (ids.length < 2) { alert('Pick at least two items for a bundle.'); return; }
-    const items = ids.map(id => S.items.find(x => x.id === id)), mode = val(f, 'split');
-    const useList = mode === 'list' || (mode === 'auto' && items.every(i => i.listing && num(i.listing.price) > 0));
-    let w = mode === 'even' ? items.map(() => 1) : items.map(i => useList && i.listing && num(i.listing.price) > 0 ? num(i.listing.price) : Math.max(0, basis(i)));
-    let ws = w.reduce((a, b) => a + b, 0);
-    if (!(ws > 0)) { w = items.map(() => 1); ws = items.length; }
-    const tot = {price:num(val(f, 'price')), shipCharged:num(val(f, 'shipCharged')), fee:num(val(f, 'fee')), shipCost:num(val(f, 'shipCost'))};
-    const used = {price:0, shipCharged:0, fee:0, shipCost:0}, bid = uid(), date = val(f, 'date'), platform = val(f, 'platform');
-    items.forEach((it, i) => {
-      const last = i === items.length - 1, sale = {date, platform, bundleId:bid};
-      for (const k of Object.keys(tot)) { const v = last ? +(tot[k] - used[k]).toFixed(2) : +(tot[k] * w[i] / ws).toFixed(2); used[k] += v; sale[k] = v; }
-      it.status = 'sold'; it.sale = sale;
-    });
-    closeDlg(); save();
-  },
-  list(f){
-    const it = S.items.find(x => x.id === f.dataset.id), price = num(val(f, 'price')), date = val(f, 'date');
-    const hist = it.listing && it.listing.history ? it.listing.history.slice() : [];
-    if (!hist.length) hist.push({date, price}); else if (price !== hist[hist.length - 1].price) hist.push({date:today(), price});
-    it.listing = {price, date, ship:num(val(f, 'ship')), history:hist};
-    S.settings.targetProfit = num(val(f, 'target'));
-    closeDlg(); save();
-  },
-  part(f){
-    const it = S.items.find(x => x.id === f.dataset.id);
-    (it.parts = it.parts || []).push({id:uid(), date:val(f, 'date'), desc:val(f, 'desc').trim(), amount:num(val(f, 'amount'))});
-    save(); partsDlg(it.id);
-  },
-  expense(f){
-    const id = f.dataset.id, e = id ? S.expenses.find(x => x.id === id) : {id:uid()};
-    e.date = val(f, 'date'); e.amount = num(val(f, 'amount')); e.category = val(f, 'category'); e.desc = val(f, 'desc').trim();
-    if (!id) S.expenses.push(e);
-    closeDlg(); save();
-  },
-  lot(f){
-    const names = [...f.querySelectorAll('input[name=inName]')].map(i => i.value.trim());
-    const vals = [...f.querySelectorAll('input[name=inValue]')].map(i => num(i.value));
-    const cats = [...f.querySelectorAll('select[name=inCat]')].map(x => x.value);
-    const price = num(val(f, 'lotPrice')), ship = num(val(f, 'lotShip')), vsum = vals.reduce((a, b) => a + b, 0);
-    const lid = uid(); let usedP = 0, usedS = 0;
-    names.forEach((n, i) => {
-      const last = i === names.length - 1, share = vsum > 0 ? vals[i] / vsum : 1 / names.length;
-      const bp = last ? +(price - usedP).toFixed(2) : +(price * share).toFixed(2);
-      const bs = last ? +(ship - usedS).toFixed(2) : +(ship * share).toFixed(2);
-      usedP += bp; usedS += bs;
-      S.items.push({id:uid(), name:n, category:cats[i] || '', source:val(f, 'source').trim(), buyDate:val(f, 'date'), buyPrice:bp, buyShip:bs, status:'stock', acquiredVia:'purchase', lotId:lid, notes:''});
-    });
-    closeDlg(); save();
-  },
-  trade(f){
-    const outIds = [...f.querySelectorAll('input[name=out]:checked')].map(c => c.value);
-    if (!outIds.length) { alert('Pick at least one item you gave up.'); return; }
-    const names = [...f.querySelectorAll('input[name=inName]')].map(i => i.value.trim());
-    const vals = [...f.querySelectorAll('input[name=inValue]')].map(i => num(i.value));
-    const cats = [...f.querySelectorAll('select[name=inCat]')].map(x => x.value);
-    const total = tradeBasisTotal(f), vsum = vals.reduce((a, b) => a + b, 0), tid = uid(), date = val(f, 'date');
-    const inIds = names.map((n, i) => {
-      const share = vsum > 0 ? vals[i] / vsum : 1 / names.length;
-      const it = {id:uid(), name:n, category:cats[i] || '', source:'Trade', buyDate:date, status:'stock', acquiredVia:'trade', tradeBasis:+(total * share).toFixed(2), tradeId:tid, notes:''};
-      S.items.push(it); return it.id;
-    });
-    outIds.forEach(id => { const it = S.items.find(x => x.id === id); it.status = 'traded'; it.tradeId = tid; });
-    S.trades.push({id:tid, date, outIds, inIds, cashPaid:num(val(f, 'cashPaid')), cashReceived:num(val(f, 'cashReceived')), extra:num(val(f, 'extra'))});
-    closeDlg(); save();
-  }
-};
-
-/* ---------- events ---------- */
-document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (f) { e.preventDefault(); if (!readOnly()) handlers[f.dataset.form](f); } });
-document.addEventListener('input', e => {
-  const f = e.target.closest('form[data-form=sell]'); if (f) updateSell(f, e.target.name);
-  if (e.target.closest('form[data-form=list]')) updateList(e.target.closest('form'));
-  if (e.target.closest('form[data-form=bundle]')) updateBundle(e.target.closest('form'), e.target.name);
-  if (e.target.closest('form[data-form=trade]')) updateTrade();
-  if (e.target.closest('form[data-form=lot]')) updateLot();
-  if (e.target.id === 'fQ') { invFilter.q = e.target.value; $('#invTable').innerHTML = invTable(); }
-});
-document.addEventListener('change', e => {
-  const f = e.target.closest('form[data-form=sell]'); if (f) updateSell(f, e.target.name === 'platform' ? '' : e.target.name);
-  if (e.target.closest('form[data-form=trade]')) updateTrade();
-  if (e.target.name === 'photo' && e.target.files && e.target.files[0]) {
-    resizeImage(e.target.files[0]).then(async b => { const d = await blobToDataUrl(b); pendingPhoto = {b64:d.split(',')[1]}; $('#photoPrev').innerHTML = `<img class="thumb big" src="${d}" alt="">`; })
-      .catch(err => { pendingPhoto = null; alert(err.message); });
-  }
-  const fk = {fStatus:'status', fCat:'cat', fSrc:'src', fSort:'sort'}[e.target.id];
-  if (fk) { invFilter[fk] = e.target.value; $('#invTable').innerHTML = invTable(); }
-  if (e.target.id === 'fYear') { repYear = e.target.value; render(); }
-  if (e.target.id === 'fTaxYear') { taxYear = e.target.value; render(); }
-  if (e.target.id === 'importFile') importFile(e.target.files[0]);
-});
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const id = b.dataset.id, a = b.dataset.act;
-  if (readOnly() && !RO_OK.has(a)) return;
-  if (a === 'tab') { view = b.dataset.v; render(); }
-  else if (a === 'add-item') itemForm();
-  else if (a === 'edit-item') itemForm(id);
-  else if (a === 'add-lot') lotForm();
-  else if (a === 'csv-sales') csvSales();
-  else if (a === 'csv-exp') csvExpenses();
-  else if (a === 'csv-inv') csvInventory();
-  else if (a === 'copy-link') { const l = shareLink(); if (navigator.clipboard) navigator.clipboard.writeText(l).then(() => setStatus('Link copied ✓')).catch(() => $('#shareLink').select()); else $('#shareLink').select(); }
-  else if (a === 'sell-bundle') bundleForm();
-  else if (a === 'undo') { if (!undoStack.length) return; S = normalize(JSON.parse(undoStack.pop())); closeDlg(); save(true); }
-  else if (a === 'list') listForm(id);
-  else if (a === 'unlist') { delete S.items.find(x => x.id === id).listing; closeDlg(); save(); }
-  else if (a === 'costs') partsDlg(id);
-  else if (a === 'del-part') { const it = S.items.find(x => x.id === id); it.parts = (it.parts || []).filter(p => p.id !== b.dataset.pid); save(); partsDlg(id); }
-  else if (a === 'add-expense') expenseForm();
-  else if (a === 'edit-expense') expenseForm(id);
-  else if (a === 'del-expense') { if (confirm('Delete this expense?')) { S.expenses = S.expenses.filter(x => x.id !== id); save(); } }
-  else if (a === 'view-photo') { const it = S.items.find(x => x.id === id); openDlg(`<h2>${esc(it.name)}</h2><img src="${esc(photoUrl(it.photo))}" alt="" style="max-width:100%;border-radius:6px"><div class="row" style="margin-top:12px"><button class="ghost" data-act="dlg-close">Close</button></div>`); }
-  else if (a === 'sell') sellForm(id);
-  else if (a === 'unsell') { const it = S.items.find(x => x.id === id); it.status = 'stock'; delete it.sale; closeDlg(); save(); }
-  else if (a === 'del-item') {
-    const it = S.items.find(x => x.id === id);
-    if (it.status === 'traded') return alert('This item was traded away. Undo that trade first.');
-    if (it.acquiredVia === 'trade') return alert('This item came from a trade. Undo the trade on the Trades tab instead.');
-    if (confirm('Delete "' + it.name + '"? This changes your totals.')) { S.items = S.items.filter(x => x.id !== id); save(); }
-  }
-  else if (a === 'new-trade') tradeForm();
-  else if (a === 'add-in-row') { addInRow(); updateLot(); }
-  else if (a === 'rm-in-row') { if (document.querySelectorAll('.inrow').length > 1) { b.closest('.inrow').remove(); updateTrade(); updateLot(); } }
-  else if (a === 'del-trade') {
-    const t = S.trades.find(x => x.id === id);
-    const got = t.inIds.map(i => S.items.find(x => x.id === i)).filter(Boolean);
-    if (got.some(i => i.status !== 'stock')) return alert('Something you got in this trade has already been sold or traded. Undo that first.');
-    if (!confirm('Undo this trade? Items you gave up go back in stock and the items you got are removed.')) return;
-    S.items = S.items.filter(x => !t.inIds.includes(x.id));
-    t.outIds.forEach(i => { const it = S.items.find(x => x.id === i); if (it) { it.status = 'stock'; delete it.tradeId; } });
-    S.trades = S.trades.filter(x => x.id !== id); save();
-  }
-  else if (a === 'dlg-close') closeDlg();
-  else if (a === 'save-settings') {
-    S.settings.feePct = num($('#sFee').value); S.settings.staleDays = Math.max(1, num($('#sStale').value) || 30);
-    const cats = $('#sCats').value.split('\n').map(x => x.trim()).filter(Boolean);
-    S.settings.categories = cats.length ? [...new Set(cats)] : DEFAULT_CATS.slice(); save();
-  }
-  else if (a === 'save-gh') { saveGh(); pull(); }
-  else if (a === 'pull') { saveGh(); pull(); }
-  else if (a === 'push') { saveGh(); if (!sha) {} push(); }
-  else if (a === 'export') {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}));
-    const l = document.createElement('a'); l.href = url; l.download = 'airsoft-tracker-backup-' + today() + '.json'; l.click(); URL.revokeObjectURL(url);
-  }
-});
-function saveGh(){
-  localStorage.setItem('ag_cfg', JSON.stringify({owner:$('#gOwner').value.trim(), repo:$('#gRepo').value.trim(), branch:$('#gBranch').value.trim() || 'main', path:$('#gPath').value.trim() || 'data.json', token:$('#gToken').value.trim()}));
-}
-function importFile(file){
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => { try { const d = normalize(JSON.parse(r.result)); if (confirm('Replace everything in the tracker with this backup?')) { S = d; save(); } } catch { alert('That file is not a valid backup.'); } };
-  r.readAsText(file);
-}
-
-/* ---------- start ---------- */
-snap = JSON.stringify(S);
+  onSnapshot(collection(db,'items'), s=>{ items = s.docs.map(d=>({id:d.id, ...d.data()})); render(); }, fail);
+  onSnapshot(collection(db,'profiles'), s=>{ profiles = {}; s.forEach(d=>profiles[d.id]=d.data()); render(); }, fail);
+  onSnapshot(doc(db,'site','about'), s=>{ aboutText = s.exists() ? (s.data().text||'') : ''; render(); }, ()=>{});
+} catch (e) { fbError = fbError || e.message; }
+addEventListener('hashchange', ()=>{ F = {q:'',pri:'0',max:'0',free:false}; render(); scrollTo(0,0); });
+$('#tourLink').addEventListener('click', e=>{ e.preventDefault(); startTour('family'); });
+setTimeout(()=>{ try{ if (!localStorage.getItem('tour_family')) startTour('family'); }catch{} }, 900);
 render();
-if (gh.ok()) pull(); else pullPublic();
 </script>
 </body>
 </html>
